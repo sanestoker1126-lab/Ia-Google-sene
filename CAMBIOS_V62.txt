@@ -1,0 +1,20 @@
+
+
+7. V62.2 · PASADA FINAL DE PULIDO
+   - El identificador de compilación pasa a `v62-2-0-cross-polish` para que el diagnóstico y los respaldos distingan la entrega final.
+   - El HUD de La Calzada conserva un mínimo tipográfico ligeramente mayor en teléfonos estrechos, sin ampliar los paneles ni invadir los controles táctiles.
+   - El HTML y el service worker renuevan `chase.js`, `chase_render.js` y `audio.js` a `?v=62.2.0`; se evita que una instalación offline conserve versiones viejas después de actualizar.
+   - La cabecera del service worker queda alineada con la edición Premium entregada.
+
+8. V62.2 · ATRÁPAME / LA CALZADA — PULIDO PREMIUM
+   - Las oleadas arrancan más densas y bajan progresivamente hacia el tráiler; el tráfico civil también se despeja al acercarse al jefe.
+   - Luna y Morita se presentan de una en una y cada una queda disponible después de su encuentro, en vez de aparecer juntas desde el primer fotograma.
+   - Los vehículos derribados conservan una lectura más clara: humo, metal doblado, brasas y chispas procedurales durante su salida de cuadro.
+   - La llegada de Sofía incorpora barras de cine, subtítulos por fases y un cierre visual de la Calzada sin generar imágenes nuevas.
+
+9. V62.3 · GUADALAJARA — RUTA 6 / CAMPAÑA ÉPICA
+   - Guadalajara deja de ser un recorrido genérico: ahora tiene cinco actos narrativos, desde la salida hasta la Plaza de las Jacarandas.
+   - Las paradas azules, mariachis, puestos, huacales y la Fiesta Tapatía forman parte de un objetivo común: reconstruir y reactivar la Ruta 6.
+   - Cada acto aparece al entrar en su zona con título, texto de misión, efecto visual y audio; el HUD muestra el acto actual y el objetivo.
+   - El resultado registra los actos completados y entrega una recompensa adicional si se reactiva la ruta completa.
+   - Se reutilizaron los fondos de Guadalajara, Mercado Tapatío, Línea 3, Tlaquepaque, Parque, Barranca y Plaza de las Jacarandas, además del audio y efectos existentes.

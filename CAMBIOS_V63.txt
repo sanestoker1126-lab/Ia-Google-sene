@@ -1,0 +1,157 @@
+V63.0.0 · PULIDO PROFESIONAL (física, controles, audio y cine por mundo)
+
+1. FÍSICA Y COLISIONES (js/core/physics.js, js/core/config.js)
+   - Corrección de esquina (phys.cornerNudge = 9 u): subiendo, si solo el canto de la cabeza toca un techo y al lado hay
+     hueco, Sofía se desliza hacia el hueco y conserva el salto. Un techo de lleno sigue frenando igual.
+   - Subida a bordes (phys.dashLedgePop = 16 u): un DASH contra una cornisa cuyo canto queda a ≤ 16 u sobre los pies la
+     sube en vez de chocar. Bordillos (phys.curbStep = 10 u): caminando se suben solos. Nunca aplica a muros del mundo,
+     paredes de cuartos, rejas ni orillas de pozas, ni si arriba no cabe Sofía (boxFree).
+   - Sensación por mundo (CONFIG.feel): solo cambia el ARRANQUE y el frenado. En el tope se usa la aceleración base, así
+     que la velocidad máxima (406,28 u/s en suelo, 365 en el aire) y la altura del salto (126,79 u) son idénticas a V62.3
+     en todos los mundos: los alcances de los niveles no cambian. Verificado contra el código de V62.3.
+   - Palanca analógica (inp.moveMag, CONFIG.analog): poco inclinada, el tope baja proporcionalmente (mínimo 38 %).
+   - Nado: clavado que conserva el 42 % de la caída (tope 340 u/s), brazada con impulso lateral (110 u/s), oleaje al
+     flotar quieta (±2,2 u) y salto de delfín (brazada + SALTAR sostenido al llegar a la superficie subiendo > 250 u/s).
+   - Cámara: sostener BAJAR quieta en el suelo baja la mirada (camera.lookDown) tras 0,45 s.
+
+2. CONTROLES (js/app/input.js, js/app/main.js, js/app/audio.js)
+   - Mando: zona muerta radial (0,18) y respuesta proporcional; la cruceta va siempre a fondo. En menús la palanca exige
+     0,5 para navegar. Vibración del mando con la Gamepad API (dual-rumble) cuando el teléfono vibraría.
+   - Joystick táctil: inclinación proporcional (a fondo desde el 65 % del recorrido).
+   - Aviso de controles por mundo al empezar cada misión (una vez por sesión), adaptado a mando, teclado o pantalla.
+
+3. AUDIO (js/app/audio.js)
+   - Bus maestro: efectos con reverberación sintetizada por mundo (ROOM_VERB) + música/ambiente secos → pasabajos →
+     compresor/limitador → salida. Sin archivos nuevos.
+   - Bajo el agua: pasabajos a 820 Hz y más eco; al salir vuelve a 20 kHz.
+   - Banda sintetizada con intensidad: frente a un jefe, bajo en octavas, redoble y charles más densos y filtro abierto.
+     (Las pistas MP3 de Escuela, Guadalajara y Mar no se alteran: su contenido no se puede rearmonizar sin chocar.)
+
+4. IMAGEN Y CINE (js/app/render.js)
+   - Gradación por misión (GRADE): viñeta y luz de arriba/abajo, pintadas una vez en un lienzo en caché.
+   - Bajo el agua: velo verde azulado según la profundidad y rayos de luz desde la superficie (respeta movimiento reducido).
+   - Apertura de nivel: fundido desde negro y barras de cine que se retiran (1,9 s).
+   - Estirar y aplastar a Sofía al aterrizar y en el dash por el suelo (solo en el suelo).
+   - Victoria: barras con entrada suave, luz cálida y fundido final.
+   - En calidad RENDIMIENTO la gradación y el velo se omiten.
+
+5. CORRECCIONES
+   - Barranca de Huentitán y Metro L3 fallaban al empezar: su tramo usa storyIndex −1 y el cartel leía el título de un
+     capítulo inexistente («Cannot read properties of undefined (reading 'title')»). Se arma un capítulo propio
+     (js/core/world.js). El error también ocurre en V62.3 (comprobado).
+   - sw.js: la lista CODE se regenera desde el HTML; toxifamilia.js y toxifamilia_cinematic.js estaban precargados con
+     ?v=61.0.0 mientras el HTML los pide con ?v=61.1.0.
+
+V63.1.0 · MÁS PULIDO
+1. Barrido de errores: 312 partidas simuladas de 30 s (3 dificultades × con/sin contratos × cada tramo de las 7 misiones ×
+   2 semillas) y los 26 tramos dibujados en Chromium en vertical y horizontal: sin errores. Perfil de dibujo en régimen
+   estable: ≈ 5,5 ms por fotograma en el tramo más pesado (el resto es la primera decodificación de imágenes).
+2. Pasos por superficie (game.js → «step:<material>», audio.js): zancada de 96 u; material por piel de la plataforma,
+   tipo (toldo, banda, tarima móvil, calle) y mundo (Luna = metal, isla = arena). Pie izquierdo/derecho alternados.
+3. Efectos vivos (audio.js): ±3,5 % de tono en efectos repetidos; cristales seguidos (< 0,7 s) suben por la escala mayor.
+4. Encuadre de jefes (game.js · updateBossFraming): la cámara se corre hasta el 18 % del ancho hacia el jefe vivo más
+   cercano del mismo cuarto; se suaviza y vuelve sola.
+5. Mando desconectado (main.js): pausa la partida (también La Calzada y Cross) y devuelve los controles táctiles.
+6. Opciones: controlHints, steps y cineFx (se guardan como camion-opt-<nombre>).
+
+V63.2.0 · CROSS: SUSPENSIÓN Y EJES
+
+1. SUSPENSIÓN (js/core/motocross.js)
+   - Horquilla como resorte amortiguado: suspK 210 (≈ 2,3 Hz) y suspC 13 (amortiguación ≈ 0,45). Al tocar tierra recibe
+     el 42 % de la velocidad del golpe normal a la pendiente; tope a 20 u (evento suspBottom si el golpe pasa de 1150)
+     y extensión máxima de 7 u. Se reinicia al reaparecer tras una caída.
+   - Rebote leve: con un golpe mayor de 680 u/s la moto sube (golpe − 680) × 0,22 u/s, máximo 105 u/s (unas pocas
+     unidades de altura), una sola vez. Ese brinquito no cuenta como salto para puntos.
+   - Al aterrizar la moto conserva su propio ángulo (máximo 0,34 rad de diferencia) y se acomoda a la pendiente.
+   - Se probó proyectar la velocidad sobre la pendiente al caer: frenaba de más en subidas (p. ej. 860 → 349 u/s) y
+     provocaba caídas nuevas en barrancos (pista 3). Se descartó: la velocidad horizontal se conserva como antes.
+2. EJES Y MANDO (js/app/input.js, js/core/config.js · analog.cross)
+   - Inclinación analógica (inp.leanAxis): zona muerta 0,26 en el mando y 0,34 del recorrido en el joystick táctil, a
+     fondo desde 0,92; el núcleo aplica la curva leanCurve 1,6 (precisión al centro).
+   - Gas: joystick táctil arriba desde el 42 % del recorrido (antes 60 %); mando: palanca arriba, cruceta o RT
+     analógico (inp.gasAmt, nunca menos del 35 % de empuje si se acelera). LT reversa. El nitro va en B o RB (RT ya
+     no lo dispara en Cross). Fuera del Cross el mando funciona exactamente igual que en V63.1.
+3. IMAGEN Y SONIDO (js/app/motocross_render.js, js/core/interp.js, js/app/audio.js, js/app/main.js)
+   - La moto se aplasta desde el punto de contacto al comprimir (las llantas no se hunden) y se estira en el rebote;
+     la compresión se interpola entre pasos como la posición.
+   - Sonidos nuevos: crossSettle (la moto se asienta tras el brinquito) y suspBottom (tope de horquilla, con
+     vibración de 50 ms). Aviso de mando y texto del capítulo con los controles del Cross.
+
+V63.3.0 · LA CALZADA CON ARTE APORTADO (assets_calzada.zip y assets_calzada_2.zip)
+
+1. USADO
+   - assets/calzada/vehiculos/: patrulla_persecucion, trafico_sedan, trafico_taxi y trafico_vocho (perfil lateral). Los
+     PNG venían con fondo blanco sin transparencia (el sedán además con un cuadriculado gris pintado). Recorte: relleno
+     desde el borde de los píxeles blancos o gris claro neutros, más el blanco encerrado bajo la carrocería (entre las
+     llantas y la sombra pintada); borde suavizado, 420 px de ancho, WebP con alfa (≈ 20 KB cada uno). El arte mira a la
+     izquierda y el juego lo voltea. La patrulla conserva el parpadeo rojo/azul encima de su torreta pintada.
+   - assets/calzada/fx/nitro_llama.webp: fx_nitro_moto (fondo negro) recortado y volteado; se dibuja en modo aditivo con
+     la punta caliente en el escape. Si una imagen no carga, se dibuja la versión anterior por código.
+2. NO USADO TODAVÍA (decisión pendiente)
+   - sofia_moto_idle/acelerando/nitro/salto: muestran a otra Sofía (casco, traje oscuro, moto de cross) distinta de la
+     Sofía del juego (cabello largo, falda roja, moto azul de su mamá con 21 poses).
+   - maestro_moto_roja, nino_piedras_moto, senora_cuchara_scooter, moto_zopilotes: una sola pose cada uno, en un estilo
+     más realista que las hojas animadas actuales (12 a 30 cuadros por personaje).
+   - trailer_blindado_*: vistas en 3/4 (frente o trasera), no de perfil como la Calzada.
+   - calzada_avenida_arranque, calzada_patrullas_noche, calzada_trailer_final, obra_rampas_zanjas: panoramas en perspectiva
+     (punto de fuga al centro); el fondo de la Calzada se desplaza de lado. Podrían servir para las tarjetas de tramo.
+   - fx_chispas_trailer, fx_explosion_controlada, fx_polvo_aterrizaje, fx_polvo_rueda, fx_nitro_moto_procedural,
+     trafico_pack_3_coches y vehiculos_persecucion_spritesheet (hojas de referencia, según su LEEME).
+
+V63.4.0 · TRAMOS JUSTOS Y PANTALLA MÁS LIMPIA
+
+1. BUG GRAVE (js/core/game.js): el tramo actual sale de la altura de Sofía (World.sceneAt). Las paradas de inicio de
+   cada tramo quedan a 38–104 u de la frontera con el tramo de arriba y el salto sube 127 u: al saltar, el juego la
+   «regresaba» al tramo anterior y, al caer, cerraba ese contrato sin cumplir → fin de la partida en el primer segundo.
+   Ocurría con las misiones obligatorias (la opción por defecto) al elegir un tramo o reintentar desde una parada.
+   Corrección: (a) regresar al tramo de arriba pide subir más de 170 u sobre la frontera; (b) los tramos anteriores al
+   de partida nunca se reprueban (G.run.startTramo). Subir de verdad (escaleras, nadando) sigue cambiando de tramo.
+   Prueba nueva en tests/physics.test.js: falla con el código anterior (11 tramos) y pasa con el nuevo.
+2. UI (js/app/ui.js): el letrero (burbuja de abajo) espera a que se retire la tarjeta del tramo.
+
+V63.5.0 · TARJETAS DE TRAMO CON ILUSTRACIÓN (La Calzada)
+   - calzada_avenida_arranque, obra_rampas_zanjas y calzada_trailer_final (de assets_calzada_2.zip), a 960×540 WebP
+     (75–91 KB), de fondo en la tarjeta de su tramo bajo un velo oscuro degradado (el texto se lee igual). El tramo de
+     las patrullas no la lleva: su panorámica es de noche y el tramo se juega de día. Se precargan al entrar a la Calzada.
+   - Revisado: menú en 900×412 y 740×360: la fila de extras se ve cortada, pero el menú se desplaza y Metro Línea 3 se
+     alcanza y se puede tocar (no era un error). Rendimiento estable de Guadalajara tramos 1 y 4: 2,7 y 3,2 ms por dibujo
+     (el pico de 12,8 ms del recorrido era la decodificación de imágenes del primer cuadro). Ningún sonido pedido falta.
+
+V63.6.0 · CEREMONIA DE RESULTADOS
+   - ui.js/game.css: estrellas con entrada escalonada (0,35 s + 0,32 s por estrella, rebote) en los tres resultados
+     (misión, Calzada, Cross); la calificación late una vez. prefers-reduced-motion: sin animación.
+   - main.js: una nota de cristal por estrella al mismo ritmo (la escalera de cristales sube de tono sola) y un acorde
+     con 3 estrellas.
+   - Revisado sin cambios: victoria real (último tramo, jefe vencido, meta) en Escuela y Guadalajara, horizontal y
+     vertical: el panel cabe en 900×412 sin desplazar. Derrota por misión: explica qué faltó y reintenta sin perder vidas.
+   - Pendiente de decidir: Cascadas del Cielo (la última misión antes de Puente Grande) no tiene jefe.
+
+V63.7.0 · JEFE FINAL DE CASCADAS DEL CIELO: EL GRAN GUARDIÁN DE LA CASCADA
+   Historia: el niño que más tiempo se quedó jugando entre las cascadas. Ya olvidó su casa y custodia el portal rumbo a
+   Puente Grande; al vencerlo vuelve a ser niño y el portal se enciende (encaja con el cierre de story.js: «Los
+   guardianes de las cascadas vuelven a ser niños y el portal se apaga»). Hecho con el mismo niño de bloques de los
+   guardianes del mundo, más grande, con corona de tres bloques de agua y capa de cascada (vectorial: no hubo arte nuevo).
+   - enemies.js · tipo guardian_rey (10 de vida, caja de daño 44×74 u, más baja que la cabeza dibujada: perdona). Ataques,
+     todos con aviso y con «!»:
+       · Embestida: puño arriba 0,72 s → carga (3,2× durante 0,85 s) → mareado 1,25 s = momento de contraatacar.
+         De frente bloquea patada y DASH mientras avisa o embiste (como los demás jefes que embisten).
+       · Bloque de agua: lo levanta sobre la cabeza 0,62 s y lo arroja en arco a donde estaba Sofía al soltarlo (antes de
+         ajustarlo caía siempre a ~234 u, como la piedra del niño); moverse después del aviso basta. Sombra en el piso
+         donde va a caer. Enojado arroja dos (uno a Sofía y otro más corto).
+       · Olas (fase II, media vida): alza los dos brazos 0,85 s, golpea la repisa y manda dos olas por el piso, una a
+         cada lado; se saltan y se acaban en la orilla. Espera 6 s entre golpes; también puede responder así a un golpe.
+       · Tras dos lanzamientos seguidos embiste aunque Sofía esté lejos (si no, la pelea se trababa a distancia).
+       · Como los guardianes, tocarlo solo lastima mientras embiste.
+   - levels.js · el jefe vive en la repisa del portal (tramo 3) y su orilla izquierda es una parada intermedia: al caer
+     en la pelea se reaparece ahí, a > 250 u del jefe.
+   - contracts.js · el contrato del tramo 3 pasa a «VENCE AL GRAN GUARDIÁN DE LA CASCADA»; las balizas, a reto extra.
+   - game.js · el portal no se cruza con el jefe vivo, también con los contratos apagados. Si Sofía cae de la repisa,
+     la corriente la regresa por la orilla lejana al jefe y con 1,2 s de invulnerabilidad (antes podía aparecer frente
+     a su embestida). Al golpear la repisa: salpicadura, temblor y aviso «¡OLAS EN LA REPISA! SÁLTALAS».
+   - render.js · su dibujo con poses (puño arriba, bloque sobre la cabeza, brazos en V), ojos que brillan enojado,
+     barra de vida azul en la fase II; al vencerlo se encoge, la corona sale volando y se esfuma en destellos. Bloque y
+     olas con contorno azul marino oscuro: el piso de la arena es cian brillante y sin contorno no se veían. El portal se
+     ve sellado (apagado y sin rótulo) mientras el jefe vive.
+   - ui.js/main.js/game.css · cinemática de 3 escenas sobre «portal_reveal» (ya estaba en caché), capítulo nuevo en la
+     película, HUD con el aviso del momento (¡SALTA! · VA A EMBESTIR / ESQUIVA EL BLOQUE / ¡SALTA LAS OLAS! / ¡AHORA!),
+     aviso al vencerlo («VUELVE A SER NIÑO · EL PORTAL SE ENCIENDE»). audio.js: su voz en los avisos de jefe.

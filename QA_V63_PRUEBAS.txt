@@ -1,0 +1,80 @@
+V63.0.0 · PRUEBAS
+- [x] node tests/physics.test.js → 36/36 (salto, velocidad tope en suelo y aire por mundo, dash, esquina, cornisa,
+      bordillo, orillas, túnel a velocidad terminal, analógico, flotación/oleaje, clavado, brazada, delfín y 7 misiones
+      simuladas 20 s con entrada pseudoaleatoria sin errores ni NaN).
+- [x] Valores base medidos con el physics.js/config.js de V62.3 (commit c8364b0): suelo 406,28 · aire 365,00 · salto 126,794.
+- [x] Chromium (Playwright): las 7 misiones (Escuela, Guadalajara, Submarino, Espacio, Cascadas, Huentitán, Metro L3)
+      arrancan y se juegan 3 s sin errores de consola. La Calzada y la Pista de Cross: 5 s sin errores.
+- [x] Huentitán y Metro L3: el fallo al empezar se reproduce en V62.3 y queda corregido en V63.
+- [x] Bajo el agua el bus queda en pasabajos 820 Hz y al salir vuelve a ~20 kHz; salto de delfín en el juego real.
+- [x] Píxeles del lienzo: apertura (franja superior casi negra a 0,1 s) y victoria (barra oscura + luz central).
+- [x] Joystick táctil: 30 % → 0,22 · 50 % → 0,67 · 100 % → 1. Mando simulado: zona muerta, 0,4 → 0,27, cruceta → 1,
+      vibración «dual-rumble».
+- [x] TypeScript: tsc --strict sin errores y 5/5 pruebas de contratos Guadalajara.
+- [x] node --check en todos los js/ y sw.js; git diff --check limpio.
+- [ ] No probado: un mando físico ni un teléfono real (solo simulados); la compilación C# (dotnet no está instalado).
+
+V63.1.0
+- [x] node tests/physics.test.js → 39/39 (se suman pasos al correr, silencio quieta y encuadre de jefe acotado y reversible).
+- [x] Barrido Node: 312 partidas × 30 s sin excepciones ni NaN. Barrido Chromium: 26 tramos × 2 orientaciones sin errores.
+- [x] Opciones nuevas visibles, alternan y se guardan; «Efectos de cine» en NO quita las barras de la apertura (píxel
+      superior [3,7,11] → [23,61,127]).
+- [x] Mando desconectado con la partida en curso → estado «paused», panel de pausa y aviso.
+- [x] La Calzada, Cross, mando simulado y TypeScript 5/5 siguen bien.
+- [ ] Los pasos y la escala de cristales no se pueden «escuchar» en esta prueba automática: se verificó que se emiten
+      y que el contexto de audio corre sin errores, no cómo suenan en un teléfono.
+
+V63.2.0
+- [x] node tests/motocross.test.js → 8/8: compresión 7–20 u y rebote menor a la mitad que se asienta en < 1 s; golpe
+      suave sin brinquito y fuerte con uno solo (0,5–10 u); el brinquito no suma puntos; tope de horquilla; horquilla
+      en reposo al reaparecer; curva de inclinación (media palanca = 0,5^1,6 ≈ 0,33); acelerador analógico; las 3 pistas
+      solo con gas: ganadas, sin choques y a lo más 4 % más lentas que V63.1.
+- [x] Pruebas con errores sembrados a propósito: amortiguación débil, sin brinquito, sin reinicio al reaparecer, sin
+      curva y sin acelerador analógico → cada una hace fallar su prueba. (Quitar «el rebote no puntúa» no la hace
+      fallar: el brinquito dura menos de 0,34 s y de todos modos no alcanzaría a puntuar.)
+- [x] Medido solo con gas (fácil/normal/difícil × 3 pistas) contra el motocross.js de V63.1: mismos resultados, a lo
+      más +0,2 s; la pista 2 en difícil termina en «gameover» igual que antes (el piloto automático no salta).
+- [x] node tests/physics.test.js → 39/39; tsc --strict y 5/5 contratos; node --check; git diff --check.
+- [x] Chromium (Playwright, mando simulado): en Cross, palanca 0,2 no hace nada, 0,3 inclina apenas (0,06), −0,6 →
+      −0,52, 1 → 1; RT a medias → gas 0,47; RT ya no da nitro; B nitro; A salta; LT reversa; palanca arriba con 0,15 de
+      ladeo acelera sin inclinar. Joystick táctil: arriba con 30 % de ladeo acelera sin inclinar; 60 % → 0,45.
+      Vibración del mando: tope de horquilla 80 ms y asentamiento 19 ms. Sin errores de consola (horizontal y vertical).
+- [x] Fuera del Cross (Escuela y Guadalajara) el mando sigue igual: 0,4 → 0,268, RT hace DASH, LT nada.
+- [ ] No probado: un mando físico ni un teléfono real (solo simulados).
+
+V63.3.0
+- [x] Recorte revisado a mano sobre magenta y sobre gris oscuro: sin halo blanco; el blanco encerrado bajo la patrulla
+      (19 683 px) se quitó.
+- [x] Chromium (Playwright): La Calzada con patrullas, taxi y nitro; sin errores de consola; dibujo + paso ≈ 1,5–1,8 ms
+      por cuadro en esta máquina.
+- [x] node tests/physics.test.js 39/39 · node tests/motocross.test.js 8/8 · node --check · git diff --check.
+
+V63.4.0
+- [x] Recorrido de los 26 tramos en Chromium (900×412) con salto al inicio: antes 10 tramos en «gameover» a los 0,4 s;
+      ahora 0. Sin errores de consola.
+- [x] node tests/physics.test.js 40/40 (la prueba nueva falla con el game.js anterior: 39/40).
+- [x] Barrido Node: 312 partidas (3 dificultades × contratos sí/no × todos los tramos × 2 semillas) sin excepciones.
+- [x] Letrero: oculto con la tarjeta a la vista (0,8–2,5 s) y aparece al retirarse (3,5 s).
+
+V63.6.0
+- [x] Chromium: estrellas visibles a 0,2 s → 0/3, 0,5 s → 1, 0,8 s → 2, 1,1 s → 3; notas a 0,47 / 0,79 / 1,11 s y
+      acorde a 1,47 s. Sin errores de consola. physics 40/40 · motocross 8/8.
+
+V63.7.0
+- [x] node tests/parafalls_boss.test.js → 10/10 (prueba nueva): jefe en la repisa del portal con contrato «jefe» y parada
+      a > 250 u; portal cerrado con el jefe vivo (contratos sí y no) y abierto al vencerlo; cada bloque, ola y embestida
+      sale tras su aviso completo y las olas no salen de la repisa; olas como respuesta a golpes (sin encadenarlas);
+      el bloque cae a < 45 u de Sofía a 170, 300 y 420 u; regreso por la orilla lejana con invulnerabilidad; un bot
+      sencillo vence al jefe y cruza el portal en normal y difícil (2 semillas) sin NaN.
+- [x] Las pruebas detectan los fallos: quitando a propósito cada corrección (candado del portal, regreso por la orilla
+      lejana, puntería del bloque, embestida tras dos lanzamientos, olas tras un golpe) falla al menos una prueba.
+- [x] Balance con el bot (6 peleas: 3 dificultades × 2 semillas): antes de los ajustes perdía siempre en normal
+      (bloques a distancia fija, embestida que rozaba la cabeza, regreso frente al jefe). Después: gana 4 de 6, en
+      89–144 s; en normal y difícil no recibe ni un golpe de embestida ni de bloque. Las otras dos: en fácil pierde por
+      olas (el bot salta antes de tiempo y planea con el paracaídas encima de la ola) y en normal no termina en 150 s
+      (al jefe le queda 1 de 10). El bot solo usa patadas de 1 de daño y desaprovecha aperturas: con el Puñetazo Blox
+      (2 de daño) bastan 5 golpes.
+- [x] Chromium 900×412 y 412×860: cinemática, pelea, bloque, olas, embestida, mareo, derrota y portal encendido; sin
+      errores de consola. Dibujo del cuadro igual con y sin jefe (7,8–9 ms en Chromium sin GPU: costo de la escena).
+- [x] physics 40/40 · motocross 8/8 · TypeScript 5/5 · node --check · git diff --check · HTML y sw.js coinciden.
+- [ ] No probado con una persona jugando en un teléfono real: la dificultad está medida con un bot, no con manos.

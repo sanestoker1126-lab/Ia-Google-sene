@@ -1,0 +1,14 @@
+
+
+V62.2.0 · PASADA FINAL DE PULIDO
+- [x] `node --check` validado en config, chase, motocross, chase_render, motocross_render, audio, main y ui.
+- [x] `node --check sw.js` y `git diff --check` sin errores.
+- [x] HTML y service worker apuntan a `?v=62.2.0` para chase.js, chase_render.js y audio.js.
+- [x] HUD de La Calzada ajustado para conservar legibilidad en teléfonos estrechos.
+- [x] No se generaron imágenes nuevas: se conservaron los efectos procedurales y los recursos ya existentes para respetar el límite diario gratuito.
+- [x] Prueba funcional Node de Chase: 300 pasos de 0.02 s completados; la partida permanece en `playing` y los encuentros `helperLuna` y `helperMorita` aparecen por separado.
+- [x] Oleadas y tráfico revisados para progresión descendente hacia `BOSS_X`; Cross y el modo offline no fueron modificados.
+- [x] Efectos de destrucción y cinemática final implementados en Canvas/Web Audio sin recursos externos nuevos.
+- [x] Guadalajara incorpora cinco actos Ruta 6, con eventos `gdlBeat`, mensajes y efectos al entrar en los tramos 0, 4, 8, 12 y 16.
+- [x] HUD y pantalla de resultados muestran actos completados; la ruta completa añade recompensa de progreso.
+- [x] Se conservaron los recursos existentes de escenas, audio, enemigos, objetos tapatíos y efectos procedurales; no se generaron imágenes nuevas.

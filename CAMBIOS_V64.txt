@@ -1,0 +1,175 @@
+V64.0.0 · ÉPICO (presentación de jefes y logo)
+
+Motivo: los jefes entraban con un aviso de texto pequeño y una barrita flotante, y el logo del título era texto plano.
+Se aplica a los 23 jefes del juego (13 tipos) sin tocar su comportamiento ni la física.
+
+1. BARRA GRANDE DEL JEFE (Se_Me_Fue_El_Camion.html #bossBar, css/v64_epico.css, js/app/ui.js updateBossBar)
+   - Arriba al centro: «JEFE / JEFE FINAL / JEFE SECRETO», nombre, título (p. ej. «EL TERROR DEL RECREO») y la vida en
+     segmentos (uno por golpe), con marca en la mitad. El daño deja una franja clara que se vacía después (estela).
+   - Con media vida: chip «FASE II» y barra roja. Con 25 % o menos, la barra late. Cada golpe sacude la barra.
+   - Elige al jefe ya presentado más cercano a la vista; al vencerlo se desvanece. Con Poseidón sigue su medidor propio.
+   - Con la barra grande, render.js ya no dibuja la barrita flotante (f.hudBar). El aviso (#toast) baja bajo la barra.
+   - Color de acento por jefe (BOSS_ACCENT) y título por jefe (BOSS_EPITHET), los 13 tipos cubiertos.
+
+2. TARJETA DE ENTRADA (#bossCard)
+   - Al aparecer un jefe sin cinemática (ya vista, apagada o jefe secreto): franjas de cine, nombre grande que «cae» con
+     el espaciado, título debajo, golpe grave (sfx epicBoom) y cámara lenta breve (40 % durante 0,8 s). Dura 2,6 s.
+   - Las cinemáticas de jefe existentes tienen prioridad: si se muestra la cinemática, no sale la tarjeta.
+   - Mientras está la tarjeta, la barra espera y entra con su animación al terminar (antes la franja la cortaba).
+
+3. SELLO «¡VENCIDO!» (#bossDown)
+   - Golpe final: destello blanco, sello inclinado con el nombre del jefe, cámara lenta (30 % durante 1,1 s) y epicBoom.
+     El Gran Guardián añade «VUELVE A SER NIÑO · EL PORTAL SE ENCIENDE». Dura 2,5 s, algo abajo del centro para no tapar
+     el aviso de logro.
+
+4. LOGO DEL TÍTULO
+   - Relleno degradado crema → oro → naranja, contorno grueso, extrusión 3D y un brillo que lo recorre.
+
+5. CÁMARA LENTA (js/app/main.js slowMo)
+   - Solo escala el tiempo de simulación del bucle real; en modo QA manual está apagada (como el hitStop).
+
+Notas:
+   - Todo es pointer-events:none: no bloquea los controles táctiles.
+   - Con «reducir movimiento» del sistema no hay animaciones ni destello.
+   - Fuera de la partida (menús, pausa, victoria) la barra, la tarjeta y el sello se ocultan.
+
+V64.1.0 · APP DE ANDROID (APK)
+
+Motivo: jugar en el teléfono como app instalada, sin servidor local ni internet, con todo el juego dentro y sin nada
+que no use. Detalles para construirla: android/LEEME_ANDROID.txt.
+
+1. APP (android/: MainActivity.java, ServidorJuego.java, Rutas.java)
+   - WebView a pantalla completa que sirve el juego desde el APK en https://appassets.androidplatform.net/: tipo MIME
+     por extensión, texto en UTF-8, audio por tramos (Range: 206/416) y 404 para lo que no existe o intenta salir de
+     la carpeta. Sin permiso de internet; solo vibración.
+   - Pantalla completa inmersiva. El juego no se dibuja bajo la cámara frontal, y esa zona no se suma dos veces (la
+     app la consume antes del WebView). Girar el teléfono no reinicia nada. La pantalla no se apaga en la app.
+   - Al salir de la app la partida se pausa y el audio se suspende (visibilitychange). Si Android cierra el
+     renderizador del WebView, la app lo recrea y el juego vuelve a la portada.
+   - confirm()/alert() del juego en un diálogo de la app (el de WebView titulaba «La página en https://… dice:»).
+     Aceptar = sí; Cancelar, ATRÁS o tocar fuera = no.
+   - Ícono adaptable con Sofía, también la versión monocroma de Android 13+ (android/herramientas/generar_iconos.py).
+2. JUEGO (js/app/main.js, js/app/ui.js), solo cuando existe window.CamionAndroid
+   - ATRÁS del sistema = B del mando (ui.goBack + androidBack): cierra cinemática o panel, pausa o reanuda; Puente
+     Grande pregunta «¿Volver a las misiones?»; en portada, menú y resultados la app se minimiza.
+   - Navegación por gestos: mientras se juega (body.playing o Puente Grande), deslizar desde el borde izquierdo o
+     derecho no es ATRÁS (CamionAndroid.bordes → setSystemGestureExclusionRects); en menús y pausa sí.
+   - «Exportar partida» abre «Guardar como» de Android (CamionAndroid.guardarPartida); en el navegador sigue igual.
+   - No se registra el service worker dentro de la app.
+3. CONSTRUCCIÓN (android/construir_apk.py)
+   - Copia solo lo que el juego usa: 764 archivos, 93,9 MB. Quedan fuera 35 archivos sin uso, 52,6 MB, listados en
+     android/excluir_del_apk.txt y revisados contra el código en cada construcción.
+   - Imágenes y audio sin recomprimir (ya vienen comprimidos y así el audio se lee por tramos); JS, CSS y HTML sí se
+     comprimen. Firma v2; versión tomada de config.js (64.1.0 → versionCode 640100). APK: 91,5 MB.
+   - La llave de firma y sus claves nunca van al repositorio.
+
+V64.2.0 · NIVEL DEL TREN: LÍNEA 3 · HORA PICO
+
+Motivo: el tramo del metro (misión 2, tramo 8 de 14, y la misión especial Metro L3) era un recorrido con bandas y un
+tren de adorno. Ahora el tren es el peligro principal: hay que leerlo, esquivarlo y aprovecharlo. El mapa es nuevo,
+trazado a mano (js/core/levels.js buildMetroMap): vestíbulo, 4 vías, vía muerta, pasarelas y la cochera del jefe.
+
+1. TRENES CON SEMÁFORO (js/core/obstacles.js addTrain · drive · update; js/core/world.js buildMetro)
+   - Cada vía sigue su reloj: verde (vía libre) → ámbar que parpadea (viene; más rápido en el último segundo) → rojo
+     (pasa) → verde. Los tiempos de verde cambian entre pasos para que no se memoricen. La dificultad estira o acorta
+     el verde y el aviso (fácil ×1,35 · normal ×1 · difícil ×0,8).
+   - VÍA 1 y VÍA 2: locales de 2 y 3 vagones. VÍA 3 · EXPRÉS: 1 vagón muy rápido. VÍA 4 · EXPRÉS: 2 vagones.
+   - Una vía solo despierta con Sofía cerca; lejos se queda en verde (sin trenes que salgan de la nada al llegar).
+   - El tren golpea una vez por paso y empuja hacia donde va; a los enemigos que siguen en la vía los arrolla.
+   - FOSOS DE SEGURIDAD verdes (2 por vía): el tren pasa por encima sin tocar a quien está adentro. Cada vía tiene un
+     HUECO para bajar a la siguiente; el piso donde se cae queda libre de obstáculos al azar.
+   - TECHO SURFEABLE en las locales: desde la pasarela se cae sobre el techo y el tren la lleva («🚇 ¡SURFEANDO EL
+     METRO!» +200). La boca del túnel la detiene y la deja caer cuando pasa la cola.
+   - «¡POR UN PELO!» (+150): saltar por encima de un tren sin que toque. Al exprés de un vagón se le puede saltar.
+     Ambos suman a la racha y cargan el MODO TREN EXPRÉS.
+2. VÍA MUERTA Y COCHERA
+   - Vagones estacionados: uno macizo con la catenaria rota echando chispas en el techo; otro, «FUERA DE SERVICIO»,
+     con puertas que abren y cierran (campanita y «¡CIERRAN!»; nunca se cierran sobre Sofía ni sobre un enemigo) y
+     cristales adentro. Además, una lámpara floja que tiembla y cae, una caja y un charco.
+   - Cochera: la RATA DEL TÚNEL. La PALANCA DE MANIOBRA (patada o dash) llama al tren: aviso, paso y enfriamiento.
+     El tren le quita 2 de vida a la rata por paso; los andenes altos (con muelles para subir) son el refugio.
+3. TEXTOS Y RITMO
+   - Contrarreloj de 75 s de base (antes 50): 99 s en fácil, 70 en normal y 58 en difícil. Un bot que solo lee los
+     semáforos cruza en 26–39 s. Opcional: 1 derribo con gatas. Modo NOCHE · LINTERNA: «se fue la luz del andén».
+   - Menos azar en el camino: enemigos al azar 9 → 8 (y 4 → 5 en los sectores laterales) y obstáculos al azar 6 → 2
+     (los de la vía muerta van a mano). Nada al azar sobre las vías.
+   - Letreros que enseñan cada idea (semáforo, pasarela, exprés, palanca), capítulo e historia nuevos y, en el menú
+     de misiones especiales, «HORA PICO · 4 VÍAS».
+4. DIBUJO Y SONIDO (js/app/render.js, js/app/audio.js)
+   - Trenes por vagón con ruedas que giran, ventanas con pasajeros, puertas, faros, pantógrafo, colores de línea,
+     exprés y mantenimiento; vías con durmientes y luces; semáforo con cuenta regresiva en cada boca del túnel.
+   - Con el modo noche: faros que alumbran la vía, ventanas, semáforos, fosos y la lámpara brillan en la oscuridad.
+   - Aviso en la orilla de la pantalla cuando el tren viene de fuera de cuadro (flecha, tren y segundos o «¡YA!»).
+     Queda por arriba de los controles táctiles.
+   - Sonidos nuevos: exprés, «¡por un pelo!», surf y puertas del vagón.
+5. CORRECCIONES QUE SALIERON EN EL CAMINO
+   - Huentitán y Metro L3: los torniquetes, muelles, miradores y térmicas no recargaban el dash aéreo (se escribía
+     una propiedad que la física no lee). Los muelles de andén nunca rebotaban (comparaban el centro de Sofía, no sus
+     pies). La señal L3 nunca sumaba sus 3 s; ahora los descuenta del contrarreloj una sola vez por señal.
+   - Misiones especiales: dos letreros «!» con la burbuja vacía al inicio. Ya no se ponen.
+   - HUD: el recuadro de Huentitán/Metro salía a la mitad de tamaño en teléfonos con densidad 2 y, en la misión 2,
+     encima del de Vida Tapatía. Ahora va en px CSS y debajo del otro (en el teléfono, en una tira delgada). En
+     vertical, los recuadros de arriba al centro de todas las misiones van debajo de las tarjetas del HUD (antes se
+     encimaban con la del tramo, sobre todo si la misión ocupa dos renglones). Los de Vida Tapatía y Huentitán/Metro
+     se esconden mientras se ve el cartel grande del tramo.
+   - Vida Tapatía no pone puestos ni toldos sobre las vías; la trompa del tren se dibuja interpolada (más fluida).
+
+V64.3.0 · LAS DOS RAMAS JUNTAS
+
+Motivo: la rama principal del repositorio (feature/guadalajara-ruta6-typescript-contracts) y esta
+(claude/hopeful-babbage-f417xz) se habían separado. A la principal le faltaban los 9 commits de aquí (de V63.3.0, arte
+de La Calzada, a V64.2.0 y sus notas). A esta le faltaban 2 commits de trabajo de la principal. Se juntaron con un
+merge, sin reescribir historia, y la principal avanzó hasta este commit.
+
+1. LO QUE TRAJO LA RAMA PRINCIPAL
+   - 680c2f6 «V63.3.0: desafíos premium para Cross». OJO: es otra V63.3.0, no la de La Calzada de CAMBIOS_V63.txt.
+     Cada pista de Cross tiene un desafío opcional, con premio en puntos:
+       · LOMAS DE TERRACERÍA: COLECTA 12 CRISTALES, +650.
+       · CAÑÓN DE LOS SALTOS: LOGRA 3 ATERRIZAJES PERFECTOS, +800.
+       · VOLCÁN DEL FREESTYLE: SUMA 12 TRUCOS AÉREOS, +1000 (decía «ENCADENA»; ver el punto 2).
+     Dónde va cada parte:
+       · caja del desafío arriba al centro, con su barra: js/app/motocross_render.js;
+       · la cuenta y el aviso al completarlo: js/core/motocross.js (updateMission) y js/app/main.js;
+       · renglón en los resultados: js/app/ui.js;
+       · prueba nueva: tests/motocross.smoke.test.mjs.
+   - 31037e5 «Configurar build estricto y empaquetado Vite PWA».
+       · Archivos: package.json, package-lock.json, vite.config.js, scripts/copy-runtime-assets.mjs, .gitignore
+         (node_modules/, dist/, .tmp/, .vite/) y typescript/MIGRACION_GUADALAJARA_TS.md.
+       · tsconfig.json solo revisa typescript/**/*.ts.
+       · Comandos: npm ci, npm test (contratos de TypeScript y la prueba de Cross) y npm run build (la versión
+         empaquetada queda en dist/).
+       · El juego se sigue abriendo directo desde la carpeta, sin npm. El APK tampoco usa npm: copia solo los archivos
+         del juego (android/construir_apk.py).
+2. CORRECCIONES A LO QUE LLEGÓ
+   - El premio del desafío se anunciaba con «◆», el símbolo de los cristales, pero se suma a los PUNTOS. Ahora dice «PTS»
+     en el aviso (js/app/main.js) y en la caja (js/app/motocross_render.js). Los resultados ya decían «pts».
+   - El letrero del combo en el aire se dibujaba encima de la caja del desafío. Ahora va debajo.
+   - En la caja del desafío, la etiqueta y la cuenta podían encimarse con una fuente más ancha. La fuente cambia según
+     la marca del teléfono, y «PTS» alarga la cuenta. Ahora, si entre las dos quedan menos de 10 px, la letra se achica
+     de medio en medio punto, hasta 6 px.
+   - «ENCADENA 12 TRUCOS AÉREOS» → «SUMA 12 TRUCOS AÉREOS». La cuenta junta los trucos de toda la pista: se suman al
+     aterrizar, o al cruzar la meta volando. No pide 12 trucos en un solo salto.
+   - Pruebas que no arrancaban. El package.json de la raíz declara "type": "module", y con eso node trata tests/*.js
+     como módulos ES: fallaban al empezar con «require is not defined in ES module scope». En la rama principal ya
+     fallaban tests/physics.test.js y tests/motocross.test.js. Se agregó tests/package.json con "type": "commonjs" para
+     esa carpeta. Los .mjs siguen siendo módulos ES.
+   - .gitignore de la raíz: ahora ignora *.jks, *.keystore, keystore.properties, CLAVE_DE_FIRMA* y .clave en cualquier
+     carpeta. Antes solo android/.gitignore los cubría, y solo dentro de android/.
+3. VERSIONES
+   - 64.3.0 en js/core/config.js (build v64-3-0-ramas-juntas), en package.json y en la caché de sw.js.
+   - En el HTML y en sw.js se renuevan config.js, motocross.js, motocross_render.js, ui.js y main.js. Los demás
+     archivos conservan el ?v= que tenían en esta rama.
+   - tests/navegador_humo.js también juega las 3 pistas de Cross, 10 s cada una, en un teléfono horizontal.
+Detalles conocidos:
+   - En un teléfono horizontal (menos de 440 px de alto), los avisos flotantes pasan encima de la caja del desafío
+     durante 1,1–1,55 s: «¡ATERRIZAJE PERFECTO!» y los nombres de los trucos. El aviso se lee bien y la caja vuelve al
+     terminar. Se deja así porque más abajo taparían a Sofía o al letrero del combo. Pasaba igual en la rama principal.
+   - Al completar un desafío salen dos avisos con lo mismo: uno en el juego («¡DESAFÍO COMPLETADO! +800») y otro arriba
+     («… +800 PTS»). Así venía de la rama principal. En el teléfono, el de arriba sirve: si se juntan 5 avisos en el
+     juego (trucos y aterrizajes seguidos), el más nuevo queda cortado por el borde de arriba. Lo de la pila de avisos
+     ya pasaba antes de los desafíos.
+   - El aviso de arriba (#toast) y la tarjeta del tramo son de la página y van encima del juego. Por unos segundos
+     pueden tapar la caja del desafío o parte del letrero del combo. Al empezar una pista, la tarjeta tapa la caja y el
+     aviso va justo debajo de ella, donde ahora está el letrero del combo. Con el letrero del combo ya pasaba antes de
+     los desafíos.
+   - El APK 64.2.0 no trae los desafíos de Cross; los trae un APK 64.3.0 (android/LEEME_ANDROID.txt).

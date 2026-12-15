@@ -1,0 +1,150 @@
+¡SE ME FUE EL CAMIÓN! · versión 64.3.0 · EDICIÓN PREMIUM · PULIDO PRO
+
+CÓMO JUGAR
+- En la computadora: abre una terminal en esta carpeta y escribe
+      python3 -m http.server 8000
+  luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
+  (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
+- En Android: instala el APK más nuevo (SeMeFueElCamion-v<versión>.apk; el último construido es el 64.2.0, que aún
+  no trae los desafíos de Cross). Toca el archivo en el teléfono, permite instalar apps
+  de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige «Instalar de todas formas». Funciona
+  sin internet y en Android 7.0 o más nuevo. Para construirlo: android/LEEME_ANDROID.txt.
+  También se puede jugar en Chrome: copia la carpeta al teléfono, ábrela con una app de servidor web local (por
+  ejemplo «Simple HTTP Server») y abre en Chrome la dirección que te dé.
+- Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
+  El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
+  guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
+
+CONTROLES
+- Teclado: flechas o A/D para moverse, ESPACIO, W, K o flecha arriba para saltar (bajo el agua, brazada),
+  S o flecha abajo para bajar (sostenida y quieta, mira hacia abajo), SHIFT, J o L para DASH, X o U para patear, C o E para las gatas, P o ESC para pausa.
+  En la portada, ENTER o ESPACIO para empezar. En los menús, ENTER acepta y ESC regresa.
+- Teléfono: joystick a la izquierda y botones a la derecha (se pueden agrandar o poner para zurdos en Opciones).
+- Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
+  derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
+- Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
+  inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V64.3.0 · DESAFÍOS DE CROSS
+- Cada pista de Cross tiene un desafío opcional con premio en puntos:
+  · Lomas de Terracería: colecta 12 cristales (+650).
+  · Cañón de los Saltos: logra 3 aterrizajes perfectos (+800).
+  · Volcán del Freestyle: suma 12 trucos aéreos en toda la pista (+1000).
+  La caja de arriba lleva la cuenta y se pone verde al completarlo. Los resultados también lo muestran.
+- Llegó de la rama principal del repositorio, que ya quedó junta con esta. También trae la versión empaquetada con
+  Vite (npm run build); para jugar no hace falta.
+- El APK 64.2.0 no trae los desafíos: hace falta el 64.3.0. Se instala encima y conserva la partida si va firmado con
+  la misma llave.
+
+QUÉ HAY DE NUEVO EN V64.2.0 · LÍNEA 3 · HORA PICO
+- El nivel del tren es nuevo (misión 2, tramo 8, y la misión especial Metro L3). Cuatro vías con trenes que no se
+  detienen: semáforo verde, ámbar que parpadea cuando viene y rojo cuando pasa. Escóndete en los fosos verdes, salta
+  por encima del exprés («¡POR UN PELO!»), déjate caer en el techo de los trenes locales y surféalos. Hay vagones
+  estacionados (uno con puertas que se cierran y otro con la catenaria echando chispas), una lámpara floja y, al
+  fondo, la cochera: patea la palanca y el tren se encarga de la Rata del Túnel. Si el tren viene de fuera de la
+  pantalla, un aviso en la orilla te dice por dónde y en cuántos segundos.
+- Si ya tenías la app 64.1.0, el APK 64.2.0 se instala encima y conserva tu partida (misma firma).
+
+QUÉ HAY DE NUEVO EN V64.1.0 · APP DE ANDROID
+- El juego completo como app de Android (APK), sin internet: pantalla completa, botón ATRÁS como B del mando (cierra,
+  pausa o reanuda; en la portada y el menú minimiza la app), sin pausas por accidente al deslizar desde el borde
+  mientras juegas, «Guardar como» para exportar la partida y el selector de archivos para importarla. Al salir de la
+  app la partida se pausa. Solo lleva lo que el juego usa.
+
+QUÉ HAY DE NUEVO EN V64.0.0 · ÉPICO
+- Cada jefe entra con su tarjeta de cine (nombre, título y un instante en cámara lenta) y pelea con una barra grande
+  arriba: vida por golpes, «FASE II» al llegar a la mitad y latido cuando le queda poco. El golpe final se celebra con
+  destello, cámara lenta y el sello «¡VENCIDO!». El logo del título es nuevo: dorado, con relieve y brillo.
+
+QUÉ HAY DE NUEVO EN V63.7.0 · JEFE FINAL DE CASCADAS DEL CIELO
+- El Gran Guardián de la Cascada custodia el portal rumbo a Puente Grande. Levanta el puño antes de embestir (salta
+  por encima y pégale cuando se maree), lanza bloques de agua a donde estás (muévete al verlo levantarlo; su sombra
+  marca dónde cae) y, con media vida, golpea la repisa y manda dos olas por el piso (sáltalas). El Puñetazo Blox
+  (PATADA dos veces) le quita el doble. Al vencerlo vuelve a ser niño y el portal se enciende.
+
+QUÉ HAY DE NUEVO EN V63.6.0
+- Al ganar una misión, la Calzada o una pista de Cross, las estrellas aparecen una por una con su nota (con las tres,
+  cierra con un acorde) y la calificación late. Con «reducir movimiento» del sistema aparecen sin animación.
+
+QUÉ HAY DE NUEVO EN V63.5.0
+- La Calzada: las tarjetas del Arranque, las Rampas de la Obra y el Tráiler Blindado llevan de fondo su panorámica.
+
+QUÉ HAY DE NUEVO EN V63.4.0 · CORRECCIONES
+- Corregido: con las misiones obligatorias, empezar un tramo desde el menú (o reintentar desde una parada) y saltar
+  de inmediato terminaba la partida con «misión no cumplida» del tramo de arriba. Le pasaba a 10 de los 14 tramos de
+  Guadalajara y a La Ciudad Hundida.
+- Al empezar un tramo, el letrero del camino espera a que se retire la tarjeta del tramo (antes se juntaban tres
+  textos y tapaban la pantalla en el teléfono horizontal).
+
+QUÉ HAY DE NUEVO EN V63.3.0 · LA CALZADA
+- Las patrullas, los sedanes, los taxis y los vochos de La Calzada usan arte pintado (antes eran figuras dibujadas por
+  código). La torreta de la patrulla sigue parpadeando en rojo y azul.
+- El nitro de la moto es una llamarada pintada azul que sale del escape.
+
+QUÉ HAY DE NUEVO EN V63.2.0 · CROSS
+- Suspensión real en la moto: al caer, la horquilla se comprime según la fuerza del golpe, regresa con un rebote leve
+  y se asienta en menos de un segundo. Con una caída fuerte la moto da un brinquito pequeño (unas pocas unidades);
+  con una enorme la horquilla hace tope (golpe metálico y vibración).
+- Ejes calibrados: inclinar la moto pide más palanca que caminar, así que un pulgar algo chueco al acelerar ya no la
+  voltea. La inclinación es proporcional (media palanca gira aprox. un tercio; a fondo, igual que el botón).
+- Mando: el gatillo RT es acelerador analógico y LT reversa; el nitro pasa a B o RB.
+- Los tiempos de las pistas no cambian: manejando solo con gas, las 3 pistas tardan lo mismo que en V63.1 (±0,2 s).
+
+QUÉ HAY DE NUEVO EN V63.1.0
+- Pasos de Sofía que suenan según el piso: concreto, piedra, azulejo, madera, metal, arena de la isla y toldos.
+- Los efectos repetidos (salto, patada, aterrizaje…) varían un poco de tono, y los cristales seguidos suben por la
+  escala como una melodía.
+- Frente a un jefe la cámara se corre hacia él para ver a Sofía y al jefe a la vez.
+- Si el mando se desconecta a media partida, el juego se pausa y avisa.
+- Opciones nuevas: «Avisos de controles», «Pasos de Sofía» y «Efectos de cine» (viñeta, barras y luz bajo el agua).
+
+QUÉ HAY DE NUEVO EN V63.0.0 · PULIDO PROFESIONAL
+- Controles por mundo: al empezar cada misión aparece un aviso con lo que cambia ahí (brazada y salto de delfín en el
+  Submarino, propulsor en la Luna, paracaídas y Puñetazo Blox en las Cascadas, cuerdas en Huentitán…).
+- Palanca analógica: con el mando o el joystick de la pantalla, inclinar poco camina despacio (a fondo, igual que antes).
+  La palanca del mando tiene zona muerta circular; en los menús pide una inclinación clara para no saltar de opción.
+- El mando vibra (si es compatible) cuando el teléfono vibraría: golpes, caídas duras, órdenes a las gatas.
+- Colisiones más justas: si la cabeza roza el canto de un techo, Sofía se desliza al lado y sigue subiendo; el DASH
+  contra una cornisa baja la sube de un impulso; caminando se suben solos los bordillos de hasta 10 u.
+- Sensación por mundo: la Luna tiene inercia (cuesta frenar), las Cascadas dan más control en el aire y la arena de
+  las islas frena un poco más. La altura del salto y la velocidad máxima NO cambian (los niveles siguen igual).
+- Nado: los clavados altos llegan más hondo, la brazada empuja hacia donde apuntas, Sofía se mece con el oleaje y,
+  con SALTAR sostenido al subir rápido, sale del agua de un brinco (salto de delfín).
+- Cámara: mantén ABAJO quieta en el suelo para mirar hacia abajo antes de dejarte caer.
+- Sonido: compresor/limitador general (ya no satura con muchos efectos a la vez), eco propio de cada mundo (Metro,
+  Escuela, Mar, Luna…), todo se oye apagado bajo el agua y la banda sintetizada sube de intensidad frente a un jefe.
+- Imagen: gradación de cine por mundo (viñeta y luz), rayos de luz y velo bajo el agua, apertura de nivel con barras
+  de cine, aplaste de Sofía al aterrizar y una victoria con luz cálida y fundido. En RENDIMIENTO la gradación se apaga.
+- Corregido: Barranca de Huentitán y Metro L3 fallaban al empezar (su tramo no tenía capítulo de historia).
+- Pruebas automáticas de física: node tests/physics.test.js (36 pruebas).
+
+QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.2.0)
+- Calidad gráfica a elegir en Opciones: AUTOMÁTICA (el juego se ajusta solo), MÁXIMA (nitidez completa)
+  o RENDIMIENTO (más fluidez en teléfonos modestos).
+- Datos y respaldo: EXPORTAR guarda la partida en un archivo JSON que puedes llevar a otro teléfono,
+  y IMPORTAR la restaura (pide confirmación antes de reemplazar el progreso actual).
+- Puente Grande: Sobrevive se juega en horizontal: si giras el teléfono en vertical, el juego avisa,
+  se pausa solo y ofrece volver a misiones sin perder la partida.
+- Sin conexión más confiable: se guardan también el extra del Puente, el puente entre el juego y el extra
+  y la hoja de estilos nueva, así que todo abre aunque no haya internet.
+- Contador de mundos corregido (6 mundos de historia y 4 extras) y pantalla de victoria más clara.
+- Pista de Cross con controles completos: ACELERAR, REVERSA, RAMPA, NITRO y los trucos LÁTIGO, SUPERMAN
+  y SIN MANOS, más un joystick que acelera (arriba), da reversa (abajo) e inclina la moto (a los lados).
+  En el teclado: ARRIBA/W/ESPACIO aceleran, ABAJO/S frenan y retroceden, K salta y SHIFT/J/L usa el nitro.
+
+OPCIONES Y ACCESIBILIDAD
+- Calidad gráfica, tamaño de los controles, modo zurdo, volumen de música y efectos, vibración,
+  velocidad de texto y modo relajado, todo desde Opciones.
+- Respaldo de partida desde Opciones › DATOS Y RESPALDO.
+
+EXTRAS
+- Pista de Cross, Puente Grande: Sobrevive (horizontal), Barranca de Huentitán y Metro L3.
+- Los extras se abren desde el menú y no interfieren con la campaña: sus récords y logros son aparte.
+
+CRÉDITOS
+- Idea y dirección: Stoker. Protagonistas: Sofía, Luna y Morita. Reparto: Doña Tóxica y Papito Estoker.
+- Los créditos completos, con jefes y mundos, están en el menú › CRÉDITOS.
+
+NOTAS
+- El juego no pide cuenta ni conexión: todo vive en tu dispositivo.
+- Si borras los datos del navegador, se borra la partida. Usa EXPORTAR para tener un respaldo.
