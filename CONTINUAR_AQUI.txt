@@ -1,4 +1,4 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 64.4.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 65.0.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
 - Las dos ramas ya están juntas y apuntan al mismo commit (V64.3.0):

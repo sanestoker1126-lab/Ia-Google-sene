@@ -145,10 +145,15 @@
 #menu .mission .mRank.rB{background:linear-gradient(145deg,#a9f8b9,#38a862);color:#062312;border-color:#d8ffe0}
 #menu[data-selection=huentitan]{--accent:#5ef29b;--worldArt:url('../assets/scenes/generated/barranca_verde.webp')}
 #menu[data-selection=metro_l3]{--accent:#4be6ff;--worldArt:url('../assets/scenes/generated/metro_linea3.webp')}
+#menu[data-selection=puente_grande]{--accent:#ff745c;--worldArt:url('../assets/ui/worlds_v21/puente_grande.webp')}
+#menu[data-selection=calzada]{--accent:#ffcf4a;--worldArt:url('../assets/calzada/tarjetas/arranque.webp')}
 #menu #missions .mission[data-m=huentitan]{--cardArt:url('../assets/scenes/generated/barranca_verde.webp');--cardAccent:#5ef29b;background-position:center 52%}
 #menu #missions .mission[data-m=metro_l3]{--cardArt:url('../assets/scenes/generated/metro_linea3.webp');--cardAccent:#4be6ff;background-position:center 55%}
+#menu #missions .mission[data-m=puente_grande]{--cardArt:url('../assets/ui/worlds_v21/puente_grande.webp');--cardAccent:#ff745c;background-position:center 46%}
+#menu #missions .mission[data-m=calzada]{--cardArt:url('../assets/calzada/tarjetas/arranque.webp');--art:url('../assets/calzada/tarjetas/arranque.webp');--cardAccent:#ffcf4a;background-position:center 56%}
 #menu #missions .mission[data-m=huentitan] .mNum{background:#123824e8;color:#7ef5a8}
 #menu #missions .mission[data-m=metro_l3] .mNum{background:#0b263ce8;color:#72eeff}
+#menu #missions .mission[data-m=puente_grande] .mNum{background:#3a1210e8;color:#ff947d}
 
 /* Vista previa cinematográfica del mundo + insignia de banda sonora */
 #menu .worldHero{position:relative;overflow:hidden;min-height:132px;border-radius:14px;margin-bottom:10px;padding:13px 15px;

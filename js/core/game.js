@@ -298,7 +298,7 @@
       }
       G.region = 'main'; G.room = null; G.tramo = startTramo; G.transition = null;
       G.camBias = 0;
-      G.timers = { dying: 0, victory: 0 }; G.shakeT = 0; G.fx = []; G.waterFx = []; G.bubbleT = 0; G.msgCD = Object.create(null); G.events.length = 0;
+      G.timers = { dying: 0, victory: 0 }; G.shakeT = 0; G.fx = []; G.popTexts = []; G.waterFx = []; G.bubbleT = 0; G.msgCD = Object.create(null); G.events.length = 0;
       G.companions = { warningT: 0, meowCD: 0, senseCD: 0.8, assistCD: 4.2, warningCat: 'luna', warningKind: '', nextCat: 'luna', action: 'idle', actionT: 0, purrNext: 3.4, agents: createCompanionAgents(G.P),
         cmdCD: 0, cmdMax: catsCooldown(), lastCmd: '' };
       // Mejora ESCUDO DE SALIDA: cada misión (y cada reintento) empieza con escudo.
@@ -596,6 +596,7 @@
         emit('shieldBreak', { x: P.x, y: P.y });
         message('shield', ST.MESSAGES.shieldBroken, 1);
         burst(P.x, P.y, 0x69d7d2, 22);
+        popText(P.x, P.y - 36, 'ESCUDO', '#69d7d2', false);
         return true;
       }
       G.run.hits++;   // V60: golpes recibidos (la hazaña «sin un rasguño»); el escudo los absorbe
@@ -733,6 +734,12 @@
       }
       if (G.fx.length > 360) G.fx.splice(0, G.fx.length - 360);
     }
+    /** V65 · Números y avisos flotantes en coordenadas del mundo (golpes, combos, cristales, poderes y maniobras). */
+    function popText(x, y, text, color = '#ffe57a', big = false) {
+      if (!G.popTexts) G.popTexts = [];
+      G.popTexts.push({ x, y, text, color, big: !!big, t: 0, dur: big ? 1.05 : 0.78, vy: big ? -52 : -42 });
+      if (G.popTexts.length > 18) G.popTexts.shift();
+    }
 
     /* V52 · Efectos de agua (los dibuja el render con los sprites del atlas de nado). */
     function waterFx(kind, x, y) {
@@ -852,18 +859,21 @@
         if (Math.hypot(P.x - pk.x, P.y + P.h * 0.12 - pk.y) >= reach) continue;
         pk.got = true;
         if (pk.type === 'gem') {
+          const gPts = Math.round(C.scoring.gem * mult());
           G.run.gems++; addScore(C.scoring.gem);
           emit('gem', { x: pk.x, y: pk.y }); burst(pk.x, pk.y, 0xd9ff65, 12);
+          popText(pk.x, pk.y - 16, mult() > 1 ? '+' + gPts + ' ×' + mult() : '+' + gPts, '#d9ff65', false);
           contractEvent(G.run.contracts[pk.scene], { type: 'gem' });
         } else if (pk.type === 'power') {
-          if (pk.power === 'shield') { P.shield = true; message('pw', '¡ESCUDO! AGUANTA UN GOLPE', 1.2); }
-          else if (pk.power === 'magnet') { const mt = UP ? upFx().magnetTime(PW.magnetTime) : PW.magnetTime; P.magnetT = mt; message('pw', '¡IMÁN DE CRISTALES! ' + mt + ' s', 1.2); }
-          else if (G.run.lives < G.run.maxLives) { G.run.lives++; message('pw', '¡+1 CORAZÓN!', 1.2); }
-          else { G.run.gems += 5; addScore(C.scoring.gem * 5); message('pw', '¡+5 CRISTALES!', 1.2); }
+          if (pk.power === 'shield') { P.shield = true; message('pw', '¡ESCUDO! AGUANTA UN GOLPE', 1.2); popText(pk.x, pk.y - 20, '¡ESCUDO!', '#69d7d2', true); }
+          else if (pk.power === 'magnet') { const mt = UP ? upFx().magnetTime(PW.magnetTime) : PW.magnetTime; P.magnetT = mt; message('pw', '¡IMÁN DE CRISTALES! ' + mt + ' s', 1.2); popText(pk.x, pk.y - 20, '¡IMÁN!', '#ff8fe3', true); }
+          else if (G.run.lives < G.run.maxLives) { G.run.lives++; message('pw', '¡+1 CORAZÓN!', 1.2); popText(pk.x, pk.y - 20, '+1 ♥', '#ff7a92', true); }
+          else { G.run.gems += 5; addScore(C.scoring.gem * 5); message('pw', '¡+5 CRISTALES!', 1.2); popText(pk.x, pk.y - 20, '+5 ◆', '#8ef5ff', true); }
           emit('power', { power: pk.power }); burst(pk.x, pk.y, 0xffffff, 14);
         } else if (pk.type === 'key') {
           G.run.keys.add(pk.keyFor); addScore(C.scoring.key);
           emit('key', { pickup: pk }); message('key', ST.MESSAGES.keyGot, 3, 2); burst(pk.x, pk.y, 0xffd35a, 18);
+          popText(pk.x, pk.y - 22, '★ LLAVE', '#ffd85e', true);
         } else if (pk.type === 'item') {
           if (!G.run.items.includes(pk.itemIndex)) G.run.items.push(pk.itemIndex);
           const first = !runSave.items[pk.itemId];
@@ -873,6 +883,7 @@
           award();
           contractEvent(G.run.contracts[pk.scene], { type: 'item', itemIndex: pk.itemIndex });
           burst(pk.x, pk.y, 0xffe27a, 26);
+          popText(pk.x, pk.y - 24, '★ OBJETO', '#ffe27a', true);
         }
       }
     }
@@ -1285,6 +1296,10 @@
       if (G.waterFx) updateWaterFx(dt);
       for (const f of G.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 220 * dt; f.life -= dt; }
       if (G.fx.length) G.fx = G.fx.filter((f) => f.life > 0);
+      if (G.popTexts && G.popTexts.length) {
+        for (const p of G.popTexts) { p.t += dt; p.y += p.vy * dt; p.vy *= Math.pow(0.18, dt); }
+        G.popTexts = G.popTexts.filter((p) => p.t < p.dur);
+      }
       // V58.2: efectos de las gatitas (arañazo) y su bufido al ver a Sofía herida.
       if (G.catFx && G.catFx.length) { for (const f of G.catFx) f.t += dt; G.catFx = G.catFx.filter((f) => f.t < 0.42); }
       if (G.companions && G.companions.hissT > 0) G.companions.hissT = Math.max(0, G.companions.hissT - dt);
@@ -1401,9 +1416,11 @@
             G.shakeT = Math.max(G.shakeT, 0.16);
           }
           break;
-        case 'foeKilled':
+        case 'foeKilled': {
           G.run.kills++; G.run.gems++; addCombo(1); addScore(C.scoring.foe);
+          const mNow = mult(), killPts = Math.round(((e.foe && e.foe.isBoss ? (C.scoring.boss || 400) : 0) + C.scoring.foe) * mNow);
           stat('kills'); if (e.foe && e.foe.isBoss && PR) PR.bossBeaten(runSave, e.foe.kind, e.foe.secret);
+          if (e.foe) popText(e.foe.x, e.foe.y - (e.foe.h || 28) - 10, e.foe.isBoss ? '¡K.O.! +' + killPts : (mNow > 1 ? '+' + killPts + ' ×' + mNow : '+' + killPts), e.foe.isBoss ? '#ffe57a' : '#fff0a6', e.foe.isBoss || mNow >= 3);
           if (e.foe && e.foe.isBoss) {
             // V50: vencer al jefe ahora premia: +1 corazón (o escudo si vas completa), 5 cristales y 400 pts.
             // V58.7: el jefe de una zona secreta premia igual, pero se cuenta aparte (no es «un jefe que faltó»).
@@ -1473,9 +1490,11 @@
           burst(e.foe.x, e.foe.y - 14, 0xffffff, 6);                 // chispa blanca de impacto
           G.shakeT = Math.max(G.shakeT, e.foe?.isBoss ? 0.22 : 0.16); // el golpe se siente
           break;
+        }
         case 'foeHit':
           if (e.foe?.isBoss) emit('bossHit', { foe: e.foe, how: e.how });
           else emit('sfx', { name: 'stomp' });
+          if (e.foe) popText(e.foe.x, e.foe.y - (e.foe.h || 28) - 8, e.foe.isBoss ? '¡GOLPE!' : '¡PUM!', e.foe.isBoss ? '#ff8b78' : '#ffd86b', !!e.foe.isBoss);
           burst(e.foe.x, e.foe.y - 12, e.foe?.isBoss ? 0xff755c : 0xffd35a, e.foe?.isBoss ? 18 : 10);
           burst(e.foe.x, e.foe.y - 14, 0xffffff, 5);                 // destello de conexión
           G.shakeT = Math.max(G.shakeT, e.foe?.isBoss ? 0.16 : 0.12);
@@ -1544,6 +1563,7 @@
           addScore(C.scoring.trenNear); addCombo(1);
           emit('sfx', { name: 'trenNear' });
           burst(G.P.x, G.P.y + G.P.h / 2, 0x9ff3ff, 12);
+          popText(G.P.x, G.P.y - 42, '¡POR UN PELO! +' + pts, '#7ef5ff', true);
           message('trenNear', '¡POR UN PELO! +' + pts, 0.8, 2);
           trenBonus(180, 24);
           break;
@@ -1553,6 +1573,7 @@
           addScore(C.scoring.trenSurf); addCombo(1);
           emit('sfx', { name: 'trenSurf' });
           burst(G.P.x, G.P.y + G.P.h / 2, 0x4be6ff, 10);
+          popText(G.P.x, G.P.y - 42, '¡SURF METRO! +' + pts, '#ffe27a', true);
           message('trenSurf', '🚇 ¡SURFEANDO EL METRO! +' + pts, 1.5, 2);
           trenBonus(220, 26);
           break;
@@ -1561,6 +1582,7 @@
           const f = e.foe;
           G.shakeT = Math.max(G.shakeT, f.isBoss ? 0.24 : 0.12);
           burst(f.x, f.y - (f.h || 20) * 0.5, 0xffe066, f.isBoss ? 18 : 10);
+          popText(f.x, f.y - (f.h || 24) - 12, f.isBoss ? '-2 ♥ TREN!' : '¡ARROLLADO!', '#ffe066', !!f.isBoss);
           if (f.isBoss) message('trenBoss', f.dead ? '¡EL TREN ACABÓ CON ' + (f.bossName || 'EL JEFE') + '!' : '¡ARROLLADA! ' + (f.bossName || 'EL JEFE') + ' PIERDE 2 ♥', 1, 4);
           else message('trenKill', '¡ARROLLADO POR EL TREN!', 2, 1);
           break;

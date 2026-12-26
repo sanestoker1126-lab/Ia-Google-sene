@@ -1,0 +1,43 @@
+V65.0.0 · EDICIÓN ARTE TOTAL (ESCENARIOS NUEVOS, FRAMES DE TRUCOS Y SENSACIÓN DE JUEGO)
+
+Motivo: llevar el acabado visual y la respuesta táctil de todo el juego a un nivel homogéneo: dar escenarios propios a
+las pistas 2 y 3 de Cross, portada propia a Puente Grande, tarjetas completas a los 5 tramos de La Calzada, frames
+acrobáticos reales a Sofía en Cross y respuesta visual inmediata al pelear, hacer dash y recoger premios en los 6 mundos.
+
+1. CINCO ESCENARIOS NUEVOS PINTADOS (assets/motocross/, assets/calzada/tarjetas/, assets/ui/worlds_v21/)
+   - Cross · Pista 2 «CAÑÓN DE LOS SALTOS»: assets/motocross/pista_canon.webp (1376×768). Cañón rojizo de Jalisco con
+     arcos de piedra y atardecer dorado-carmesí (antes repetía pista_cross.webp).
+   - Cross · Pista 3 «VOLCÁN DEL FREESTYLE»: assets/motocross/pista_volcan.webp (1376×768). Parque nocturno estrellado
+     con torres de reflectores y volcán humeando al horizonte (antes repetía pista_cross.webp).
+   - Menú · «PUENTE GRANDE: SOBREVIVE»: assets/ui/worlds_v21/puente_grande.webp (768×432). Muros, torres con reflectores
+     y la Ruta 6 frente a las rejas bajo cielo tormentoso (antes heredaba la portada de La Escuela).
+   - La Calzada · Tramo 2 «LAS PATRULLAS Y EL MAESTRO»: assets/calzada/tarjetas/patrullas.webp (960×540). Calzada al
+     atardecer morado con reflejos rojo/azul de sirenas en el asfalto.
+   - La Calzada · Tramo 4 «LOS ZOPILOTES Y EL NIÑO»: assets/calzada/tarjetas/zopilotes.webp (960×540). Paso elevado
+     nocturno iluminado con conos y vallas mirando hacia la barranca.
+
+2. CUATRO FRAMES NUEVOS DE SOFÍA EN CROSS (assets/motocross/moto_cross_tricks.webp, js/app/motocross_render.js)
+   - Hoja de 1152×240 (4 celdas de 288×240, ancla [144, 228]) con recorte limpio sin reborde y el ancho de la moto
+     emparejado exactamente al de moto_cross_sheet.webp (204 px):
+       · Frame 0: SUPERMAN (cuerpo estirado horizontal agarrada al manubrio);
+       · Frame 1: SIN MANOS (de pie en los estribos celebrando con brazos abiertos);
+       · Frame 2: ESTRELLA (salto acrobático abierto en el aire);
+       · Frame 3: CAÍDA / MAREADA (expresión cómica de susto al chocar).
+   - Luna y Morita saltan sincronizadas con cada truco.
+
+3. MENÚ VIVO Y TARJETAS COMPLETAS (js/app/ui.js, js/app/main.js, css/v60_pro.css)
+   - Al seleccionar pista 1, 2 o 3 en Pista de Cross o tramo 1–5 en La Calzada, el fondo y la tarjeta del héroe del menú
+     cambian en vivo al escenario correspondiente.
+   - Las tarjetas de entrada (#banner) de las 3 pistas de Cross y los 5 tramos de La Calzada ahora muestran todas su
+     ilustración panorámica.
+
+4. SENSACIÓN DE COMBATE Y MOVIMIENTO EN TODOS LOS MUNDOS (js/core/game.js, js/app/render.js)
+   - Textos flotantes en coordenadas del mundo (G.popTexts): puntajes con multiplicador al derrotar enemigos (+100 ×2),
+     ¡K.O.! en jefes, ¡GOLPE!/¡PUM!, recogibles (+10, ¡ESCUDO!, ¡IMÁN!, +1 ♥, ★ LLAVE, ★ OBJETO) y maniobras del Metro
+     (¡POR UN PELO!, ¡SURF METRO!, -2 ♥ TREN!).
+   - Estelas fantasma en el DASH (dos siluetas cian y dorada cacheadas tras Sofía, respetando prefers-reduced-motion y
+     calidad gráfica).
+   - Arco luminoso rápido en cada patada para marcar con claridad el alcance real del golpe.
+
+5. SERVICE WORKER Y VERSIONES (sw.js, Se_Me_Fue_El_Camion.html, js/core/config.js, package.json)
+   - Los 6 nuevos WebP quedan precargados en sw.js (CACHE 65.0.0) y la lista CODE sigue 51/51 sincronizada con el HTML.

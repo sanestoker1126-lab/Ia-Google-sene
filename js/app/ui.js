@@ -650,9 +650,13 @@
       const def = M.levels[k];
       if (!def) { info.textContent = ''; return; }
       const CH = NS.Chase, MX = NS.Motocross, CT = NS.Contracts;
+      const menuEl = $('menu');
+      let stopArt = null;
       let name = def.label, main = '', extra = '', medals = '';
       if (M.mode === 'cross' && MX && MX.TRACKS[k]) {
         const tr = MX.TRACKS[k];
+        const bgMap = (NS.MotocrossRender && NS.MotocrossRender.BACKDROPS) || { lomas: 'assets/motocross/pista_cross.webp', canon: 'assets/motocross/pista_canon.webp', freestyle: 'assets/motocross/pista_volcan.webp' };
+        stopArt = bgMap[tr.id] || bgMap.lomas;
         name = tr.title; main = 'TERRACERÍA Y TRUCOS';
         const ms = menuSave && menuSave.motocross;
         const sc = ms && ms.trackScores && ms.trackScores[tr.id];
@@ -661,7 +665,12 @@
         if (sc) medals = '<span class="tiMedal" title="Pista superada">✓</span>';
       // V61: solo LA CALZADA es persecución. Huentitán y Metro L3 también son `special` y antes mostraban «ARRANQUE ·
       // AVENIDA ALCALDE · PERSECUCIÓN» (el primer tramo de la Calzada).
-      } else if (M.id === 'calzada' && CH && CH.SECTIONS[k]) { name = CH.SECTIONS[k].title; main = 'PERSECUCIÓN'; }
+      } else if (M.id === 'calzada' && CH && CH.SECTIONS[k]) {
+        const sec = CH.SECTIONS[k];
+        name = sec.title; main = 'PERSECUCIÓN';
+        const calArt = { arranque: 'assets/calzada/tarjetas/arranque.webp', patrullas: 'assets/calzada/tarjetas/patrullas.webp', rampas: 'assets/calzada/tarjetas/rampas.webp', zopilotes: 'assets/calzada/tarjetas/zopilotes.webp', trailer: 'assets/calzada/tarjetas/trailer.webp' };
+        stopArt = calArt[sec.id] || null;
+      }
       else {
         const ch = def.storyIndex >= 0 ? ST.CHAPTERS[def.storyIndex] : null;
         name = (ch && ch.title) || def.label;
@@ -669,6 +678,12 @@
         if (t) { main = t.main; extra = [t.mod && esc(t.mod), t.bonus && '<span class="tiOpt">OPCIONAL:</span><span class="tiOptS" aria-hidden="true">★</span> ' + esc(t.bonus)].filter(Boolean).join(' · '); }
         const m = (menuSave && menuSave.contracts && menuSave.contracts[def.id]) || {};
         medals = (m.main ? '<span class="tiMedal" title="Misión cumplida">✓</span>' : '') + (m.bonus ? '<span class="tiMedal b" title="Opcional cumplido">★</span>' : '');
+      }
+      if (menuEl) {
+        if (stopArt) {
+          const absArt = (typeof URL !== 'undefined' && root.location && root.location.href) ? new URL(stopArt, root.location.href).href : '../' + stopArt;
+          menuEl.style.setProperty('--worldArt', 'url("' + absArt + '")');
+        } else menuEl.style.removeProperty('--worldArt');
       }
       info.innerHTML = '<b>' + (M.mode === 'cross' ? 'PISTA ' : M.special ? 'TRAMO ' : 'PARADA ') + (k + 1) + '/' + M.levels.length + '</b> <span class="tiName">' + esc(name) + '</span>' + medals +
         (main ? '<small><em>' + esc(main) + '</em>' + (extra ? ' · ' + extra : '') + '</small>' : '');

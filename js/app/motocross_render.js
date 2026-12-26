@@ -14,6 +14,14 @@
     frames: [[0, 0], [256, 0], [512, 0], [768, 0]],
     ride: 0, wheelie: 1, air: 2, crash: 3
   });
+  // V65 · Frames reales de trucos y caída (Superman, Sin Manos, Estrella, Caída) alineados al ancho exacto de la moto.
+  const MOTO_TRICKS = Object.freeze({
+    src: 'assets/motocross/moto_cross_tricks.webp',
+    cell: [288, 240],
+    anchor: [144, 228],
+    frames: [[0, 0], [288, 0], [576, 0], [864, 0]],
+    superman: 0, nohander: 1, star: 2, crash: 3
+  });
   const SOFIA_MOTO = Object.freeze({
     src: 'assets/calzada/moto/sofia_moto_azul.webp',
     cell: [205, 151],
@@ -25,10 +33,14 @@
     ],
     ride: [1, 2, 3, 4], fast: [7, 5], boost: [8, 9], wheelie: [13, 14], air: 6, hurt: 19, crash: 20
   });
-  const BACKDROP = 'assets/motocross/pista_cross.webp';
+  const BACKDROPS = Object.freeze({
+    lomas: 'assets/motocross/pista_cross.webp',
+    canon: 'assets/motocross/pista_canon.webp',
+    freestyle: 'assets/motocross/pista_volcan.webp'
+  });
   const LUNA = 'assets/companions/luna.png';
   const MORITA = 'assets/companions/morita.png';
-  const urls = () => [BACKDROP, MOTO_CROSS.src, SOFIA_MOTO.src, LUNA, MORITA];
+  const urls = () => [BACKDROPS.lomas, BACKDROPS.canon, BACKDROPS.freestyle, MOTO_CROSS.src, MOTO_TRICKS.src, SOFIA_MOTO.src, LUNA, MORITA];
 
   const PALETTES = {
     afternoon: {
@@ -36,21 +48,21 @@
       sun: '#fff4c4', sunGlow: 'rgba(255,220,140,0.45)',
       farHill: '#54687d', midHill: '#7a5a44', nearHill: '#9e6238',
       dirtTop: '#eba45b', dirtMid: '#b55c2a', dirtDeep: '#5c2b14', dirtEdge: '#ffd294',
-      tint: 'rgba(255,190,115,0.12)', floodlights: false
+      tint: 'rgba(255,190,115,0.08)', floodlights: false
     },
     sunset: {
       sky: ['#241942', '#7a335c', '#db664b', '#ffb86c'],
       sun: '#ffd88a', sunGlow: 'rgba(255,140,85,0.48)',
       farHill: '#4c324f', midHill: '#6e3a38', nearHill: '#8a462b',
       dirtTop: '#e88b4e', dirtMid: '#9e4422', dirtDeep: '#4a1e10', dirtEdge: '#ffc288',
-      tint: 'rgba(215,82,58,0.16)', floodlights: false
+      tint: 'rgba(215,82,58,0.08)', floodlights: false
     },
     twilight: {
       sky: ['#0b1029', '#1b2452', '#39326b', '#754673'],
       sun: '#ffe8b6', sunGlow: 'rgba(180,155,255,0.3)',
       farHill: '#1d2244', midHill: '#2d2846', nearHill: '#4b3332',
       dirtTop: '#d48752', dirtMid: '#854022', dirtDeep: '#36190f', dirtEdge: '#f8be86',
-      tint: 'rgba(26,34,78,0.34)', floodlights: true
+      tint: 'rgba(20,24,62,0.14)', floodlights: true
     }
   };
 
@@ -108,8 +120,10 @@
     g.addColorStop(0.72, pal.sky[2]); g.addColorStop(1, pal.sky[3]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // Panorama pintado de terracería con mosaico espejo alternado (sin costuras verticales ni hueco superior).
-    const bg = getImg(BACKDROP);
+    // Panorama pintado propio de cada pista (Lomas, Cañón, Volcán) con mosaico espejo alternado sin costuras.
+    const trackBgSrc = (S.track && BACKDROPS[S.track.id]) || BACKDROPS.lomas;
+    let bg = getImg(trackBgSrc);
+    if (!imgOk(bg) && trackBgSrc !== BACKDROPS.lomas) bg = getImg(BACKDROPS.lomas);
     const hasBg = imgOk(bg);
     if (hasBg) {
       const drawH = H * 1.08;
@@ -119,7 +133,7 @@
       const startX = -((rawScroll % drawW + drawW) % drawW);
       const yShift = Math.max(-H * 0.06, Math.min(H * 0.02, -S.cam.y * 0.04));
       ctx.save();
-      ctx.globalAlpha = pal.floodlights ? 0.62 : 0.88;
+      ctx.globalAlpha = pal.floodlights ? 0.90 : 0.93;
       for (let i = 0, x = startX; x < W + drawW; i++, x += drawW) {
         const mirror = (((startTile + i) % 2) + 2) % 2 === 1;
         if (mirror) {
@@ -520,10 +534,24 @@
       ctx.beginPath(); ctx.moveTo(-42 * k, -23 * k); ctx.lineTo(-42 * k - fl, -16 * k); ctx.lineTo(-42 * k, -9 * k); ctx.closePath(); ctx.fill();
     }
 
-    // Sprite principal de Sofía en la moto de cross (con respaldo a la moto azul si aún carga).
+    // Sprite principal de Sofía en la moto de cross: usa frames dedicados de trucos/caída (V65) o la hoja base.
+    const tricksIm = getImg(MOTO_TRICKS.src);
     const crossIm = getImg(MOTO_CROSS.src);
     const im = getImg(SOFIA_MOTO.src);
-    if (imgOk(crossIm)) {
+    const trickKey = P.crashT > 0 ? 'crash' : (P.trick && P.trickT > 0 && MOTO_TRICKS[P.trick] != null ? P.trick : null);
+    if (trickKey && imgOk(tricksIm)) {
+      const fi = MOTO_TRICKS[trickKey];
+      const [fx, fy] = MOTO_TRICKS.frames[fi];
+      const [cw, ch] = MOTO_TRICKS.cell, [ax, ay] = MOTO_TRICKS.anchor;
+      const sc = 0.56 * k;
+      ctx.drawImage(tricksIm, fx, fy, cw, ch, -ax * sc, -ay * sc, cw * sc, ch * sc);
+
+      // Luna y Morita saltan emocionadas acompañando los trucos acrobáticos.
+      const hop = trickKey === 'crash' ? 4 * k : (trickKey === 'superman' ? -10 : -16) * Math.max(0.35, trickFrac) * k;
+      const luna = getImg(LUNA), morita = getImg(MORITA);
+      if (imgOk(luna)) ctx.drawImage(luna, -60 * k, -58 * k - hop, 24 * k, 24 * k);
+      if (imgOk(morita)) ctx.drawImage(morita, -44 * k, -55 * k - hop * 0.85, 22 * k, 22 * k);
+    } else if (imgOk(crossIm)) {
       let fi = MOTO_CROSS.ride;
       if (P.crashT > 0) fi = MOTO_CROSS.crash;
       else if (P.wheelieT > 0.04) fi = MOTO_CROSS.wheelie;
@@ -855,5 +883,5 @@
     ctx.restore();
   }
 
-  NS.MotocrossRender = { init, setOptions, draw, urls, PALETTES };
+  NS.MotocrossRender = { init, setOptions, draw, urls, PALETTES, BACKDROPS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

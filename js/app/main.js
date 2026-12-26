@@ -226,9 +226,19 @@
   }
   function retryChase() { if (!chase) return; chase.retry(); ui.show(null); if (opt.music) audio.start(); audio.sfx('motor'); handleChaseEvents(chase.drainEvents()); }
 
-  // V63.4 · Tarjetas de tramo de La Calzada con las panorámicas aportadas (solo donde el arte coincide con el juego:
-  // «patrullas de noche» no se usa porque ese tramo es de día).
-  const CALZADA_CARD_ART = Object.freeze({ arranque: 'assets/calzada/tarjetas/arranque.webp', rampas: 'assets/calzada/tarjetas/rampas.webp', trailer: 'assets/calzada/tarjetas/trailer.webp' });
+  // V63.4 + V65 · Tarjetas panorámicas para los 5 tramos de La Calzada y las 3 pistas de Cross.
+  const CALZADA_CARD_ART = Object.freeze({
+    arranque: 'assets/calzada/tarjetas/arranque.webp',
+    patrullas: 'assets/calzada/tarjetas/patrullas.webp',
+    rampas: 'assets/calzada/tarjetas/rampas.webp',
+    zopilotes: 'assets/calzada/tarjetas/zopilotes.webp',
+    trailer: 'assets/calzada/tarjetas/trailer.webp'
+  });
+  const CROSS_CARD_ART = Object.freeze({
+    lomas: 'assets/motocross/pista_cross.webp',
+    canon: 'assets/motocross/pista_canon.webp',
+    freestyle: 'assets/motocross/pista_volcan.webp'
+  });
   /** V63.6 · Una nota por estrella ganada, al ritmo en que aparecen (la escalera de cristales sube de tono sola). */
   let starTimers = [];
   function starChime(n) {
@@ -271,7 +281,7 @@
     for (const e of list) {
       switch (e.type) {
         case 'message': ui.toast(e.text, e.priority, 2.4); break;
-        case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, driver: (input.pad && input.pad.active)
+        case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, art: CROSS_CARD_ART[e.track.id] || null, driver: (input.pad && input.pad.active)
           ? 'Mando: RT acelera (suave o a fondo), LT reversa, la palanca inclina poco o mucho, A salta, B nitro. En el aire: X SUPERMAN, Y SIN MANOS, abajo LÁTIGO.'
           : 'Acelera con ⚡, frena y retrocede con ↺, salta con ↑. Joystick: arriba gas, abajo reversa, a los lados inclinas (poco o mucho). En el aire: LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true); break;
         case 'sfx': audio.sfx(e.name); break;

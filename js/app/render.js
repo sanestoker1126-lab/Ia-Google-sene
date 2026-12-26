@@ -6678,6 +6678,23 @@
         const land = state === 'land' ? (hardLand ? 0.085 : 0.055) * Math.max(0, 1 - P.stateT / (hardLand ? 0.24 : 0.16)) : 0;
         const pop = state === 'jump' ? 0.06 * Math.max(0, 1 - P.stateT / 0.14) : 0;
         ctx.scale((P.face < 0 ? -1 : 1) * sc * (1 + land - pop * 0.55 - breathe * 0.4), sc * (1 - land + pop + breathe));
+        if (!SH && P.dashT > 0 && qScale >= 0.65 && !(REDUCED && REDUCED.matches)) {
+          // V65 · Estelas fantasma en el dash (usa silhouette() cacheado; ctx.scale ya invierte X al mirar a la izquierda).
+          const g1 = silhouette(im, '#4ce7ee'), g2 = silhouette(im, '#ffe27a');
+          const dStep = 1 / Math.max(0.05, sc);
+          if (g2) {
+            ctx.save(); ctx.globalAlpha = alpha * 0.22;
+            if (prodAstro) { const [x,y,w,h,ax,ay]=prodAstro.f; ctx.drawImage(g2,x,y,w,h,-ax-26*dStep,-ay,w,h); }
+            else ctx.drawImage(g2, -meta[1] - 26 * dStep, -meta[2]);
+            ctx.restore();
+          }
+          if (g1) {
+            ctx.save(); ctx.globalAlpha = alpha * 0.36;
+            if (prodAstro) { const [x,y,w,h,ax,ay]=prodAstro.f; ctx.drawImage(g1,x,y,w,h,-ax-13*dStep,-ay,w,h); }
+            else ctx.drawImage(g1, -meta[1] - 13 * dStep, -meta[2]);
+            ctx.restore();
+          }
+        }
         if (SH) drawWallSil(im, -meta[1], -meta[2], im.naturalWidth, im.naturalHeight);
         else if (prodAstro) {const [x,y,w,h,ax,ay]=prodAstro.f;ctx.drawImage(im,x,y,w,h,-ax,-ay,w,h);}
         else ctx.drawImage(im, -meta[1], -meta[2]);
@@ -6700,8 +6717,22 @@
       line(P.x, hy - 2, P.x, hy + 6, '#2c3138', 1, 2.2);
       for (let i = 1; i <= 3; i++) line(P.x - P.zip.ux * (10 + i * 8), P.y - 8 + i * 6, P.x - P.zip.ux * (24 + i * 8), P.y - 8 + i * 6, '#cfe8ff', 0.35, 1.5);
     }
-    if (P.dashT > 0) for (let i = 1; i <= 3; i++) line(P.x - P.face * (14 + i * 9), P.y - 10 + i * 6, P.x - P.face * (30 + i * 9), P.y - 10 + i * 6, '#4ce7ee', 0.5, 2);
-    if (P.kickT > 0 && !drawHdFx('slash', P.x + P.face * 29, P.y - 9, 1 - P.kickT / 0.22, 85, P.face, 0.88)) { const k = P.kickT / 0.22; line(P.x + P.face * 16, P.y - 9, P.x + P.face * 58, P.y - 9, '#ffd35a', 0.35 * k, 3); ring(P.x + P.face * 58, P.y - 9, 9, 9, '#ffe9a8', 0.5 * k, 2); }
+    if (P.dashT > 0) for (let i = 1; i <= 3; i++) line(P.x - P.face * (14 + i * 9), P.y - 10 + i * 6, P.x - P.face * (30 + i * 9), P.y - 10 + i * 6, '#4ce7ee', 0.55, 2.2);
+    if (P.kickT > 0) {
+      const kf = 1 - P.kickT / 0.22;
+      if (!drawHdFx('slash', P.x + P.face * 29, P.y - 9, kf, 85, P.face, 0.88)) {
+        const k = P.kickT / 0.22; line(P.x + P.face * 16, P.y - 9, P.x + P.face * 58, P.y - 9, '#ffd35a', 0.35 * k, 3); ring(P.x + P.face * 58, P.y - 9, 9, 9, '#ffe9a8', 0.5 * k, 2);
+      }
+      // V65 · Arco luminoso rápido de la patada para marcar el alcance real con claridad.
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (1 - kf) * 0.72);
+      ctx.strokeStyle = '#ffe999'; ctx.lineWidth = 3.2 * (1 - kf * 0.5); ctx.lineCap = 'round';
+      ctx.beginPath();
+      const ka = P.face < 0 ? Math.PI : 0;
+      ctx.arc(P.x + P.face * 10, P.y - 8, 28 + kf * 12, ka - 0.65, ka + 0.55);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   /* ---------- V63 · Cine y gradación por mundo ----------
@@ -6854,6 +6885,31 @@
     for (const f of G.fx) {
       if (f.x < V.x1 || f.x > V.x2 || f.y < V.y1 || f.y > V.y2) continue;
       circle(f.x, f.y, 2.5, hex(f.color), Math.max(0, Math.min(1, f.life / f.max)));
+    }
+    // V65 · Textos flotantes de combate, puntaje y recogibles en el mundo.
+    if (G.popTexts && G.popTexts.length) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      for (const p of G.popTexts) {
+        if (p.x < V.x1 - 40 || p.x > V.x2 + 40 || p.y < V.y1 - 40 || p.y > V.y2 + 40) continue;
+        const f = p.t / p.dur;
+        const a = f < 0.14 ? f / 0.14 : f > 0.68 ? Math.max(0, (1 - f) / 0.32) : 1;
+        const sc = f < 0.16 ? 0.72 + (f / 0.16) * 0.42 : f < 0.28 ? 1.14 - ((f - 0.16) / 0.12) * 0.14 : 1;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(p.x, p.y);
+        ctx.scale(sc, sc);
+        ctx.font = '900 ' + (p.big ? 15 : 12) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+        ctx.lineWidth = p.big ? 4 : 3;
+        ctx.strokeStyle = 'rgba(8,14,24,0.92)';
+        ctx.strokeText(p.text, 0, 0);
+        ctx.fillStyle = p.color || '#ffe57a';
+        ctx.fillText(p.text, 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
     }
   }
 
