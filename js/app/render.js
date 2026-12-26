@@ -2815,6 +2815,7 @@
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bannerOn) {
+      markCanvasHud(by + bh);
       // Panel principal Obby + barra de energía Hyper Blox (cede el espacio superior mientras el letrero de tramo está visible).
       fillRR(bx, by, bw, bh, 11, hyper ? 'rgba(42,26,8,0.88)' : 'rgba(11,22,38,0.84)');
       ctx.strokeStyle = hyper ? '#ffe36e' : 'rgba(110,242,255,0.56)';
@@ -3003,6 +3004,7 @@
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bannerOn) {
+      markCanvasHud(by + bh);
       fillRR(bx, by, bw, bh, 11, superOn ? 'rgba(42,18,52,0.9)' : 'rgba(10,16,36,0.86)');
       ctx.strokeStyle = superOn ? '#ffd84d' : 'rgba(92,232,255,0.58)';
       ctx.lineWidth = superOn ? 2 : 1.3;
@@ -3309,6 +3311,7 @@
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bannerOn) {
+      markCanvasHud(by + bh);
       fillRR(bx, by, bw, bh, 11, recOn ? 'rgba(54,22,42,0.9)' : 'rgba(15,24,42,0.86)');
       ctx.strokeStyle = recOn ? '#ffd84d' : 'rgba(255,148,194,0.6)';
       ctx.lineWidth = recOn ? 2 : 1.3;
@@ -3540,6 +3543,24 @@
     const el = document.getElementById ? document.getElementById('banner') : null;
     return !!((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || (el && !el.hidden));
   }
+  /* V64.3.1 · Publica el borde inferior del recuadro HUD más bajo dibujado en el lienzo (--canvas-hud-top) para que #toast
+     baje debajo y nunca tape el recuadro de Metro L3, Huentitán, Guadalajara ni de los demás mundos. */
+  let frameHudBottom = 0, lastCanvasToastTop = -1;
+  function markCanvasHud(bottomY) { if (bottomY > frameHudBottom) frameHudBottom = bottomY; }
+  function syncCanvasHudTop(bottomY) {
+    const val = bottomY > 0 ? Math.round(bottomY + 8) : 0;
+    if (typeof document === 'undefined' || !document.body) return;
+    const on = document.body.classList.contains('canvasHudOn');
+    if (val === lastCanvasToastTop && ((val > 0) === on)) return;
+    lastCanvasToastTop = val;
+    if (val > 0) {
+      document.body.style.setProperty('--canvas-hud-top', val + 'px');
+      document.body.classList.add('canvasHudOn');
+    } else {
+      document.body.classList.remove('canvasHudOn');
+      document.body.style.removeProperty('--canvas-hud-top');
+    }
+  }
   /** Recuadro de Vida Tapatía (misión 2) en px CSS, o null si no se dibuja (lo usa el de Huentitán/Metro para ir debajo). */
   function gdlHudBox(G) {
     if (G.missionId !== 'guadalajara' || !(G.run && G.run.guadalajaraTapatio) || G.state !== 'playing' || G.room) return null;
@@ -3570,6 +3591,7 @@
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bannerOn) {
+      markCanvasHud(by + bh);
       fillRR(bx, by, bw, bh, 11, fiestaOn ? 'rgba(54,20,72,0.9)' : 'rgba(18,16,38,0.86)');
       ctx.strokeStyle = fiestaOn ? '#ffd84d' : 'rgba(192,132,252,0.62)';
       ctx.lineWidth = fiestaOn ? 2 : 1.3;
@@ -3737,6 +3759,7 @@
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bannerOn) {
+      markCanvasHud(by + bh);
       fillRR(bx, by, bw, bh, 11, mareaOn ? 'rgba(8,46,66,0.92)' : 'rgba(8,22,42,0.86)');
       ctx.strokeStyle = mareaOn ? '#ffd84d' : 'rgba(56,189,248,0.62)';
       ctx.lineWidth = mareaOn ? 2 : 1.3;
@@ -3912,6 +3935,7 @@
     const mini = compact && !!gdl;
     const bw = compact ? Math.min(W - 28, 214) : 228, bh = mini ? 26 : compact ? 42 : 46;
     const bx = Math.round((W - bw) / 2), by = gdl ? gdl.by + gdl.bh + 6 : compact ? topBoxY(true) : 12;
+    markCanvasHud(by + bh);
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (isB) {
@@ -4906,6 +4930,7 @@
     const sw = cw / dpr, shh = ch / dpr, foot = G.P.y + G.P.h / 2;
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const usedL = [], usedR = [];
     for (const h of MM.trains) {
       if ((h.state !== 'warn' && h.state !== 'pass') || h.y < foot - 330 || h.y > foot + 330) continue;
       const cy = h.y - h.height / 2;
@@ -4919,9 +4944,26 @@
       }
       if (h.dir > 0 ? sx > -6 : sx < sw + 6) continue;   // la boca (o la trompa) se ve: ya hay semáforo y faros
       if (sy < -40 || sy > shh + 40) continue;
-      const left = h.dir > 0, y = Math.max(96, Math.min(shh - 150, touchTop() - 20, sy)), x = left ? 8 : sw - 8;
-      const blink = eta < 1 ? Math.floor(T * 10) % 2 === 0 : true, col = h.state === 'pass' ? TREN_RED : TREN_AMBER;
+      const left = h.dir > 0, yMax = Math.min(shh - 150, touchTop() - 20);
+      let y = Math.max(96, Math.min(yMax, sy));
+      // V64.4: si dos vías cercanas avisan por el mismo borde, separa sus píldoras 34 px para que no se encimen.
+      const used = left ? usedL : usedR;
+      for (let guard = 0; guard < 4 && used.some((uy) => Math.abs(uy - y) < 33); guard++) {
+        y = y - 34 >= 96 ? y - 34 : Math.min(yMax, y + 34);
+      }
+      used.push(y);
+      const x = left ? 8 : sw - 8;
+      const urgent = h.state === 'pass' || eta < 1;
+      const blink = urgent ? Math.floor(T * 10) % 2 === 0 : true, col = h.state === 'pass' ? TREN_RED : TREN_AMBER;
       const bw = 62, bx = left ? x : x - bw;
+      if (urgent) {
+        // Pulso sutil de peligro en la orilla de donde entra el tren.
+        const eg = ctx.createLinearGradient(left ? 0 : sw, 0, left ? 22 : sw - 22, 0);
+        eg.addColorStop(0, h.state === 'pass' ? 'rgba(255,68,78,0.34)' : 'rgba(255,190,64,0.26)');
+        eg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = eg;
+        ctx.fillRect(left ? 0 : sw - 22, y - 26, 22, 52);
+      }
       ctx.globalAlpha = blink ? 0.96 : 0.6;
       fillRR(bx, y - 14, bw, 28, 8, '#120a04', 0.9);
       ctx.globalAlpha = blink ? 0.96 : 0.6;
@@ -6983,12 +7025,14 @@
     drawCinemaGrade(G);               // V63
     drawContractFx(G, T, WM);
     drawTrenAlerts(G, T, WM);   // V64.2: trenes que vienen desde fuera de cuadro
+    frameHudBottom = 0;
     drawParafallsHud(G, T);
     drawEspacialHud(G, T);
     drawEscuelaHud(G, T);
     drawGuadalajaraHud(G, T);
     drawSubmarinoHud(G, T);
     drawHuentitanMetroHud(G, T);
+    syncCanvasHudTop(frameHudBottom);
     if (debug) drawDebug(G);
     if (G.transition) {
       const tr = G.transition, a = 1 - Math.abs(tr.t / tr.dur - 0.45) / 0.45;

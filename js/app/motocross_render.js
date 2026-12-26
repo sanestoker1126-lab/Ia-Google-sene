@@ -54,8 +54,23 @@
     }
   };
 
-  let canvas = null, ctx = null, shakeMul = 1, fxQual = 1;
+  let canvas = null, ctx = null, shakeMul = 1, fxQual = 1, lastToastTop = -1;
   const imgCache = new Map();
+
+  function syncToastTop(px) {
+    const val = px > 0 ? Math.round(px) : 0;
+    if (typeof document === 'undefined' || !document.body) return;
+    const on = document.body.classList.contains('canvasHudOn');
+    if (val === lastToastTop && ((val > 0) === on)) return;
+    lastToastTop = val;
+    if (val > 0) {
+      document.body.style.setProperty('--canvas-hud-top', val + 'px');
+      document.body.classList.add('canvasHudOn');
+    } else {
+      document.body.classList.remove('canvasHudOn');
+      document.body.style.removeProperty('--canvas-hud-top');
+    }
+  }
 
   function getImg(src) {
     if (NS.Render && NS.Render.image) return NS.Render.image(src);
@@ -416,18 +431,54 @@
       ctx.restore();
     }
 
-    // Arco de ayuda de inclinación cuando gira mucho en el aire (muestra la zona verde de aterrizaje limpio).
-    if (!P.grounded && alt > 48 && Math.abs(P.angle) > 0.45 && P.crashT <= 0) {
-      const landAng = TR.gapAt(P.x) ? 0 : TR.slopeAngle(P.x);
+    // V64.4 · Onda luminosa sobre la tierra tras clavar un aterrizaje perfecto.
+    if (P.lastLand === 'perfect' && P.lastLandT > 0.85 && !TR.gapAt(P.x)) {
+      const pf = 1 - (P.lastLandT - 0.85) / 0.4;
       ctx.save();
-      ctx.translate(bx, by - 28 * k);
-      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3 * k;
-      ctx.beginPath(); ctx.arc(0, 0, 54 * k, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = 'rgba(130,255,165,0.68)'; ctx.lineWidth = 4 * k;
-      ctx.beginPath(); ctx.arc(0, 0, 54 * k, landAng - 0.55 - Math.PI / 2, landAng + 0.55 - Math.PI / 2); ctx.stroke();
-      const tipX = Math.sin(P.angle) * 54 * k, tipY = -Math.cos(P.angle) * 54 * k;
-      ctx.fillStyle = '#ffe566'; ctx.beginPath(); ctx.arc(tipX, tipY, 4.5 * k, 0, TAU); ctx.fill();
+      ctx.translate(sx(P.x), sy(groundAt));
+      ctx.rotate(TR.slopeAngle(P.x));
+      ctx.globalAlpha = Math.max(0, (1 - pf) * 0.85);
+      ctx.strokeStyle = '#a9ff8e';
+      ctx.lineWidth = Math.max(1.8, (3.6 - pf * 2) * k);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, (24 + pf * 68) * k, (6 + pf * 14) * k, 0, 0, TAU);
+      ctx.stroke();
       ctx.restore();
+    }
+
+    // V64.4 · Arco predictivo de aterrizaje: muestra zona verde (perfecto), ámbar (limpio) y riesgo (rojo).
+    if (!P.grounded && alt > 38 && P.crashT <= 0) {
+      const lookX = P.x + Math.max(0, P.vx) * 0.14;
+      const landAng = TR.gapAt(lookX) ? (TR.gapAt(P.x) ? 0 : TR.slopeAngle(P.x)) : TR.slopeAngle(lookX);
+      let diff = (P.angle - landAng + Math.PI) % TAU;
+      if (diff < 0) diff += TAU;
+      diff = Math.abs(diff - Math.PI);
+      if (diff > 0.28 || P.airPts > 0) {
+        const tol = S.difficulty === 'facil' ? 0.14 : S.difficulty === 'dificil' ? -0.08 : 0;
+        const perfRad = ((S.TUNE && S.TUNE.perfectRad) || 0.56) + tol;
+        const cleanRad = ((S.TUNE && S.TUNE.cleanRad) || 1.05) + tol;
+        const zoneCol = diff <= perfRad ? '#8eff9c' : diff <= cleanRad ? '#ffd95e' : '#ff5a63';
+        const rad = 52 * k;
+        ctx.save();
+        ctx.translate(bx, by - 28 * k);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 3 * k;
+        ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.stroke();
+        // Zona limpia (ámbar) y zona perfecta (verde) alineadas a la pendiente donde caerá.
+        ctx.strokeStyle = 'rgba(255,212,95,0.36)'; ctx.lineWidth = 3.5 * k;
+        ctx.beginPath(); ctx.arc(0, 0, rad, landAng - cleanRad - Math.PI / 2, landAng + cleanRad - Math.PI / 2); ctx.stroke();
+        ctx.strokeStyle = diff <= perfRad ? 'rgba(142,255,156,0.92)' : 'rgba(130,255,165,0.65)'; ctx.lineWidth = 4.5 * k;
+        ctx.beginPath(); ctx.arc(0, 0, rad, landAng - perfRad - Math.PI / 2, landAng + perfRad - Math.PI / 2); ctx.stroke();
+        // Marca central de la pendiente ideal.
+        const idealX = Math.sin(landAng) * (rad + 5 * k), idealY = -Math.cos(landAng) * (rad + 5 * k);
+        ctx.fillStyle = '#c8ffd4'; ctx.beginPath(); ctx.arc(idealX, idealY, 2.5 * k, 0, TAU); ctx.fill();
+        // Puntero actual de la moto (pulsa en rojo si hay riesgo de caída).
+        const tipX = Math.sin(P.angle) * rad, tipY = -Math.cos(P.angle) * rad;
+        const pulse = diff > cleanRad ? 1 + 0.25 * Math.sin(T * 22) : 1;
+        ctx.fillStyle = zoneCol;
+        ctx.strokeStyle = '#0e1420'; ctx.lineWidth = 1.6 * k;
+        ctx.beginPath(); ctx.arc(tipX, tipY, 4.8 * k * pulse, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
     }
 
     ctx.save();
@@ -557,11 +608,18 @@
     ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · CROSS', pad + 11, pad + 15);
     ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
     ctx.fillText(TR.title, pad + 11, pad + (compact ? 29 : 32));
-    // Barra de progreso hasta la META.
+    // Barra de progreso hasta la META (con marcas de checkpoints).
     const bx = pad + 11, by = pad + (compact ? 36 : 40), bw = lw - 22;
     rr(bx, by, bw, 6, 3, 'rgba(255,255,255,0.16)');
     const prog = Math.max(0, Math.min(1, P.x / TR.length));
     rr(bx, by, Math.max(6, bw * prog), 6, 3, '#ffbe4f');
+    if (TR.checkpoints) {
+      for (const cp of TR.checkpoints) {
+        const cx = bx + bw * Math.max(0, Math.min(1, cp.x / TR.length));
+        ctx.fillStyle = cp.done ? '#8eff9c' : '#fff2c2';
+        ctx.fillRect(cx - 1, by - 1.5, 2, 9);
+      }
+    }
     // Cascos/vidas y cronómetro.
     let hearts = '';
     for (let i = 0; i < P.maxLives; i++) hearts += (i < P.lives ? '♥' : '♡') + (i < P.maxLives - 1 ? ' ' : '');
@@ -613,14 +671,28 @@
       hudBottom = ry + rh2;
     }
 
+    // V64.3.1: si el cartel de inicio del tramo (#banner) está visible, el desafío y el combo esperan (como en los mundos).
+    const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
+    const bannerOn = typeof document !== 'undefined' && !!((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || (bannerEl && !bannerEl.hidden));
+    let challengeBottom = hudBottom;
+
     // Desafío de pista: cada recorrido tiene una meta opcional con recompensa propia.
-    if (TR.mission) {
+    if (TR.mission && !bannerOn) {
       const m = TR.mission;
       const progress = Math.min(m.target, S.stats.missionProgress | 0);
+      const done = !!S.stats.missionComplete;
       const mw = Math.min(W - 28, compact ? 270 : 360);
       const my = hudBottom + (compact ? 8 : 12);
-      rr(W / 2 - mw / 2, my, mw, 28, 9, 'rgba(17,28,42,0.88)', S.stats.missionComplete ? '#a9ff8e' : '#ffcb6b', 1.4);
-      const mLeft = S.stats.missionComplete ? '✓ DESAFÍO COMPLETADO' : 'DESAFÍO · ' + m.label;
+      if (done) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(130,255,140,0.45)';
+        ctx.shadowBlur = 10;
+        rr(W / 2 - mw / 2, my, mw, 28, 9, 'rgba(16,40,26,0.92)', '#a9ff8e', 1.6);
+        ctx.restore();
+      } else {
+        rr(W / 2 - mw / 2, my, mw, 28, 9, 'rgba(17,28,42,0.88)', '#ffcb6b', 1.4);
+      }
+      const mLeft = done ? '✓ DESAFÍO COMPLETADO' : 'DESAFÍO · ' + m.label;
       const mRight = progress + '/' + m.target + ' · +' + m.bonus + ' PTS';
       // V64.3: con la fuente del teléfono (cambia según la marca) el renglón puede no caber; se achica en vez de encimarse.
       let mfs = compact ? 8 : 9;
@@ -628,19 +700,35 @@
       while (mfs > 6 && ctx.measureText(mLeft).width + ctx.measureText(mRight).width + 10 > mw - 18) {
         mfs -= 0.5; ctx.font = '900 ' + mfs + 'px system-ui,sans-serif';
       }
-      ctx.textAlign = 'left'; ctx.fillStyle = S.stats.missionComplete ? '#a9ff8e' : '#ffe2a0';
+      ctx.textAlign = 'left'; ctx.fillStyle = done ? '#a9ff8e' : '#ffe2a0';
       ctx.fillText(mLeft, W / 2 - mw / 2 + 9, my + 11);
       ctx.textAlign = 'right'; ctx.fillStyle = '#e9f5ff';
       ctx.fillText(mRight, W / 2 + mw / 2 - 9, my + 11);
       ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(W / 2 - mw / 2 + 9, my + 18, mw - 18, 4);
-      ctx.fillStyle = S.stats.missionComplete ? '#a9ff8e' : '#ffb24c';
+      ctx.fillStyle = done ? '#a9ff8e' : '#ffb24c';
       ctx.fillRect(W / 2 - mw / 2 + 9, my + 18, (mw - 18) * (progress / m.target), 4);
       hudBottom = my + 28;   // V64.3: el letrero de combo en el aire va debajo (antes lo tapaba)
+      challengeBottom = hudBottom;
     }
 
+    // Sincroniza el borde inferior para que #toast (avisos del sistema/mando) nunca tape la caja del desafío.
+    syncToastTop(bannerOn ? 0 : Math.round(challengeBottom + 8));
+
+    // Si hay un #toast visible (p. ej. mando conectado), el combo y los avisos flotantes bajan debajo de él.
+    let toastClearY = 0;
+    if (!bannerOn && typeof document !== 'undefined' && document.getElementById) {
+      const tel = document.getElementById('toast');
+      if (tel && tel.textContent && parseFloat(tel.style.opacity || '0') > 0.05) {
+        const tr = tel.getBoundingClientRect();
+        if (tr.height > 0 && tr.bottom > challengeBottom) toastClearY = Math.round(tr.bottom + 8);
+      }
+    }
+    if (toastClearY > hudBottom) hudBottom = toastClearY;
+
     // Banner de combo activo mientras Sofía está en el aire con trucos acumulados.
-    if (!P.grounded && P.airPts > 0) {
-      const cy = hudBottom + (compact ? 18 : 26);
+    const comboShown = !bannerOn && !P.grounded && P.airPts > 0;
+    if (comboShown) {
+      const cy = hudBottom + (toastClearY ? 18 : (compact ? 18 : 26));
       const label = P.airTricks.slice(-3).map((id) => ({ backflip: 'BACKFLIP', frontflip: 'FRONTFLIP', superman: 'SUPERMAN', nohander: 'SIN MANOS', whip: 'LÁTIGO', star: 'ESTRELLA' }[id] || id.toUpperCase())).join(' + ');
       const total = Math.round(P.airPts * P.airMult);
       const cw = Math.min(W - 32, Math.max(200, label.length * 9 + 110));
@@ -648,23 +736,36 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffe985'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
       ctx.fillText(label + '  ·  ' + total + ' ×' + P.airMult, W / 2, cy + 5);
+      hudBottom = cy + 18;
     }
 
-    // Avisos flotantes (trucos, aterrizajes perfectos, checkpoints).
-    for (let i = 0; i < S.callouts.length; i++) {
-      const c = S.callouts[i];
-      const frac = c.t / c.dur;
-      const alpha = frac < 0.15 ? frac / 0.15 : frac > 0.7 ? (1 - frac) / 0.3 : 1;
-      const cy = H * 0.32 - i * 26 - frac * 34;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.textAlign = 'center';
-      ctx.font = '900 ' + (c.big ? (compact ? 16 : 22) : (compact ? 12 : 15)) + 'px system-ui,sans-serif';
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(12,16,28,0.85)';
-      ctx.strokeText(c.text, W / 2, cy);
-      ctx.fillStyle = c.color;
-      ctx.fillText(c.text, W / 2, cy);
-      ctx.restore();
+    // Avisos flotantes (trucos, aterrizajes perfectos, checkpoints, desafío).
+    // V64.3.1: anclados debajo del HUD/desafío/combo y apilados hacia abajo: nunca tapan la caja del desafío ni se cortan arriba.
+    if (!bannerOn && S.callouts.length) {
+      const anchorY = Math.max(hudBottom + (compact ? 16 : 22), compact ? 0 : H * 0.24);
+      const rowH = compact ? 22 : 27;
+      const maxY = H * 0.68;
+      for (let idx = 0; idx < S.callouts.length; idx++) {
+        const c = S.callouts[S.callouts.length - 1 - idx]; // el más nuevo va arriba del bloque
+        const frac = c.t / c.dur;
+        const alpha = frac < 0.12 ? frac / 0.12 : frac > 0.72 ? (1 - frac) / 0.28 : 1;
+        const pop = frac < 0.14 ? 0.78 + (frac / 0.14) * 0.28 : frac < 0.24 ? 1.06 - ((frac - 0.14) / 0.10) * 0.06 : 1;
+        const cy = Math.min(maxY, anchorY + idx * rowH + (1 - Math.min(1, frac * 5)) * 4);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.translate(W / 2, cy);
+        ctx.scale(pop, pop);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 ' + (c.big ? (compact ? 15 : 22) : (compact ? 12 : 15)) + 'px system-ui,sans-serif';
+        ctx.lineWidth = compact ? 3.5 : 4.5;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(10,14,24,0.9)';
+        ctx.strokeText(c.text, 0, 0);
+        ctx.fillStyle = c.color;
+        ctx.fillText(c.text, 0, 0);
+        ctx.restore();
+      }
     }
 
     // Ayuda breve de controles al inicio de la pista (se apaga sola).
@@ -682,10 +783,15 @@
 
   function draw(S, T) {
     if (!ctx || !canvas || !S || !S.track || !S.P) return;
-    const dpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
-    const W = canvas.width / dpr, H = canvas.height / dpr;
+    const fallbackDpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
+    const W = canvas.clientWidth || (canvas.getBoundingClientRect ? canvas.getBoundingClientRect().width : 0) || canvas.width / fallbackDpr;
+    const H = canvas.clientHeight || (canvas.getBoundingClientRect ? canvas.getBoundingClientRect().height : 0) || canvas.height / fallbackDpr;
+    // V64.3.1: escala real del búfer frente al tamaño CSS (render.js puede limitar la densidad o bajar qScale).
+    // Usar window.devicePixelRatio estiraba el lienzo y la caja del desafío en teléfonos con densidad alta.
+    const dprX = canvas.width / Math.max(1, W);
+    const dprY = canvas.height / Math.max(1, H);
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dprX, 0, 0, dprY, 0, 0);
 
     const TR = S.track, P = S.P;
     const pal = PALETTES[TR.sky] || PALETTES.afternoon;
@@ -712,6 +818,25 @@
     drawPickups(S, TR, sx, sy, k, viewX1, viewX2, T);
     drawFx(S, sx, sy, k);
     drawBike(S, TR, sx, sy, k, T);
+
+    // V64.4 · Líneas cinemáticas de velocidad con Nitro o a alta velocidad.
+    if (fxQual > 0.45 && P.crashT <= 0 && (P.boostT > 0 || P.vx > 520)) {
+      const turbo = P.boostT > 0;
+      const n = Math.round((turbo ? 18 : 9) * fxQual);
+      const sp = Math.max(520, Math.abs(P.vx)) * (turbo ? 1.8 : 1.25);
+      ctx.save();
+      ctx.strokeStyle = turbo ? 'rgba(255,230,130,0.42)' : 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = turbo ? 2.2 : 1.5;
+      for (let i = 0; i < n; i++) {
+        const yFrac = hash(i * 19.7 + 3.1);
+        // Deja el centro relativamente despejado para mantener máxima legibilidad.
+        const ly = (yFrac < 0.5 ? yFrac * 0.62 : 0.69 + (yFrac - 0.5) * 0.62) * H;
+        const len = 45 + hash(i * 7.3) * (turbo ? 115 : 70);
+        const lx = W - ((T * sp + hash(i * 31.3) * (W + 220)) % (W + 220));
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + len, ly); ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Destello de impacto.
     if (S.flashT > 0) {

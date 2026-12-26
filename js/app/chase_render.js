@@ -282,7 +282,21 @@
 
   // V58.8.30: `fxQ` = calidad de efectos (la misma escala 0,55–1 de la resolución adaptativa): por debajo de 0,8 se
   // recortan el polvo, la estela fantasma y la estela de giro de las llantas.
-  let canvas = null, ctx = null, shakeMul = 1, camY = 0, lastT = 0, fxQ = 1;
+  let canvas = null, ctx = null, shakeMul = 1, camY = 0, lastT = 0, fxQ = 1, lastToastTop = -1;
+  function syncToastTop(px) {
+    const val = px > 0 ? Math.round(px) : 0;
+    if (typeof document === 'undefined' || !document.body) return;
+    const on = document.body.classList.contains('canvasHudOn');
+    if (val === lastToastTop && ((val > 0) === on)) return;
+    lastToastTop = val;
+    if (val > 0) {
+      document.body.style.setProperty('--canvas-hud-top', val + 'px');
+      document.body.classList.add('canvasHudOn');
+    } else {
+      document.body.classList.remove('canvasHudOn');
+      document.body.style.removeProperty('--canvas-hud-top');
+    }
+  }
   const R = () => NS.Render;
   const img = (src) => R().image(src);
   const ok = (im) => R().ready(im);
@@ -1044,18 +1058,24 @@
     ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(tx + tw * prog, ty + 2.5 * k, 5 * k, 0, 7); ctx.fill();
     // Barra del jefe.
     // V58.8.29: también la del Maestro en su moto roja (jefe del tramo 2).
+    let hudBot = by + 34 * k;
     const b = S.boss && !S.boss.dead ? S.boss : S.mb && !S.mb.dead ? S.mb : null;
     if (b) {
       const bbw = bw, bbx = bx, bby = by + 40 * k;
       ctx.fillStyle = 'rgba(30,8,10,0.85)'; rr(bbx, bby, bbw, 30 * k, 8 * k); ctx.fill();
       ctx.fillStyle = '#ff9a9a'; ctx.font = '900 ' + Math.round(11 * k) + 'px system-ui,sans-serif'; ctx.textAlign = 'center';
       const doors = b.state === 'doors', open = b.miniboss && (b.state === 'dizzy' || (b.state === 'tele' && b.atk === 'swing'));
-      ctx.fillText((doors || open) && Math.floor(T * 6) % 2 ? (doors ? '¡PUERTAS ABIERTAS · EMBISTE!' : b.state === 'dizzy' ? '¡ATURDIDO · EMBÍSTELO!' : '¡LEVANTA LA REGLA · PATÉALO!') : b.name, L.W / 2, bby + 12 * k); ctx.textAlign = 'left';
+      // V64.4: centrado en la barra del jefe (bbx + bbw / 2), antes en L.W / 2 quedaba corrido a la derecha en horizontal.
+      ctx.fillText((doors || open) && Math.floor(T * 6) % 2 ? (doors ? '¡PUERTAS ABIERTAS · EMBISTE!' : b.state === 'dizzy' ? '¡ATURDIDO · EMBÍSTELO!' : '¡LEVANTA LA REGLA · PATÉALO!') : b.name, bbx + bbw / 2, bby + 12 * k); ctx.textAlign = 'left';
       for (let i = 0; i < b.maxHp; i++) {
         ctx.fillStyle = i < b.hp ? '#ff4a4a' : 'rgba(255,255,255,0.15)';
         rr(bbx + 10 * k + i * ((bbw - 20 * k) / b.maxHp), bby + 18 * k, (bbw - 20 * k) / b.maxHp - 3 * k, 7 * k, 3 * k); ctx.fill();
       }
+      hudBot = bby + 30 * k;
     }
+    const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
+    const bannerOn = typeof document !== 'undefined' && !!((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || (bannerEl && !bannerEl.hidden));
+    syncToastTop(bannerOn ? 0 : Math.round(hudBot + 8));
     ctx.restore();
   }
 
@@ -1122,6 +1142,7 @@
     }
     if (S.state === 'playing') bossCard(S, L, dtR);
     if (S.state !== 'finale' || (S.finale && S.finale.t < 1)) hud(S, L, T);
+    else syncToastTop(0);
     // Final: entrada cinematográfica de Sofía, salto y caída a la barranca.
     if (S.state === 'finale' || S.state === 'won') {
       const F = S.finale || {}, t = F.t || 9, after = F.splash ? t - F.splashT : -1;

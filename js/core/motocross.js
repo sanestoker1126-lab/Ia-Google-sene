@@ -347,7 +347,7 @@
     }
     function pushCallout(text, color = '#ffe588', big = false) {
       S.callouts.push({ text, color, big, t: 0, dur: big ? 1.55 : 1.1 });
-      if (S.callouts.length > 5) S.callouts.shift();
+      if (S.callouts.length > 3) S.callouts.shift();
     }
 
     function makePlayer(x) {
@@ -480,7 +480,8 @@
         S.stats.missionComplete = true;
         S.stats.missionBonus = mission.bonus | 0;
         S.stats.score += mission.bonus | 0;
-        pushCallout('¡DESAFÍO COMPLETADO! +' + mission.bonus, '#a9ff8e', true);
+        pushCallout('¡DESAFÍO COMPLETADO! +' + mission.bonus + ' PTS', '#a9ff8e', true);
+        if (S.P) sparkBurst(S.P.x, S.P.y + 30, 14, '#a9ff8e');
         emit('mission', { id: mission.id, label: mission.label, bonus: mission.bonus, target: mission.target });
         emit('sfx', { name: 'power' });
       }

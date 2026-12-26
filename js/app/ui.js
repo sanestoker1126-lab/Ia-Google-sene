@@ -109,6 +109,7 @@
       if (id) clearOverlays(); // ningún aviso del juego queda encima o detrás de un panel
       document.body.classList.toggle('bossCineOn', id === 'bossCinematic');
       document.body.classList.toggle('panelOn', !!id); // V58.8.43: oscurece el juego detrás de menús y resultados
+      if (id) { document.body.classList.remove('canvasHudOn'); document.body.style.removeProperty('--canvas-hud-top'); }
       document.body.dataset.panel = id || '';
       setPlaying(!id);
       if (id && keyMode) focusPrimary(id);

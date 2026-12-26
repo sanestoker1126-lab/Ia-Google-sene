@@ -219,6 +219,10 @@
     if (!chase) return;
     if (audio.engine) audio.engine(false);
     chase = null; relabelControls(false);
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('canvasHudOn');
+      document.body.style.removeProperty('--canvas-hud-top');
+    }
   }
   function retryChase() { if (!chase) return; chase.retry(); ui.show(null); if (opt.music) audio.start(); audio.sfx('motor'); handleChaseEvents(chase.drainEvents()); }
 
@@ -257,6 +261,10 @@
     if (!cross) return;
     if (audio.engine) audio.engine(false);
     cross = null; relabelControls(false);
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('canvasHudOn');
+      document.body.style.removeProperty('--canvas-hud-top');
+    }
   }
   function retryCross() { if (!cross) return; cross.retry(); ui.show(null); if (opt.music) audio.start(); audio.sfx('motor'); if (interp) interp.reset(); handleCrossEvents(cross.drainEvents()); }
   function handleCrossEvents(list) {
@@ -268,7 +276,7 @@
           : 'Acelera con ⚡, frena y retrocede con ↺, salta con ↑. Joystick: arriba gas, abajo reversa, a los lados inclinas (poco o mucho). En el aire: LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true); break;
         case 'sfx': audio.sfx(e.name); break;
         case 'boost': audio.vibrate && audio.vibrate(20); break;
-        case 'mission': ui.toast('¡DESAFÍO COMPLETADO! +' + (e.bonus | 0) + ' PTS', 2, 3.2); audio.vibrate && audio.vibrate(28); break;
+        case 'mission': audio.vibrate && audio.vibrate(28); break;
         case 'crash': ui.hurtFlash(); audio.vibrate && audio.vibrate(45); break;
         // V63.2 · Suspensión: el rebote se asienta con un golpecito suave; a tope, «clonk» de horquilla.
         case 'touchdown': if (e.hop) { audio.sfx('crossSettle'); audio.vibrate && audio.vibrate(12); } break;

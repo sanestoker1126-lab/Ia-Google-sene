@@ -1,4 +1,4 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.3.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 64.4.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
 - Las dos ramas ya están juntas y apuntan al mismo commit (V64.3.0):
@@ -58,11 +58,9 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.3.0)
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
-- El nivel del tren y los desafíos de Cross no se han jugado en un teléfono real. Falta revisar si alcanza el tiempo
-  para reaccionar a los avisos del tren, la vibración y el sonido.
-- El aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un torniquete, una señal o un boleto.
-  Ya pasaba antes del 64.2.
-- Cross en un teléfono horizontal: los avisos flotantes pasan 1,1–1,55 s encima de la caja del desafío. Si se juntan 5
-  avisos, el más nuevo queda cortado por el borde de arriba.
-- Cross: el aviso de arriba (#toast) y la tarjeta del tramo pueden tapar unos segundos la caja del desafío o el letrero
-  del combo. Detalles en la V64.3.0 de CAMBIOS_V64.txt.
+- El nivel del tren y los desafíos de Cross no se han jugado en un teléfono real (ahora ya se pueden probar directo en
+  la web vía GitHub Pages). Falta revisar con el dedo si alcanza el tiempo para reaccionar a los avisos del tren, la
+  vibración y el sonido.
+- Resuelto en V64.4.0: #toast ya baja dinámicamente debajo del HUD de Metro L3, Huentitán, Guadalajara, Cross, La
+  Calzada y demás mundos; los avisos flotantes de Cross ya no tapan la caja del desafío ni se cortan arriba ni duplican
+  el aviso al completar un desafío; y la escala DPR de Cross en móvil quedó corregida.

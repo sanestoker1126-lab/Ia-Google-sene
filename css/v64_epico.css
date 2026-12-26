@@ -101,6 +101,12 @@ body:not(.playing) #bossCard,body:not(.playing) #bossDown{display:none}
 body.playing.bossBarOn:not(.bannerOn) #toast{top:calc(max(8px,env(safe-area-inset-top)) + 136px)}
 @media(orientation:landscape) and (max-height:380px){body.playing.bossBarOn:not(.bannerOn) #toast{top:112px}}
 @media(max-width:560px){body.playing.bossBarOn:not(.bannerOn) #toast{top:172px}}
+/* V64.3.1 · También baja bajo los recuadros superiores dibujados en el lienzo (Metro L3, Huentitán, Guadalajara, Cross, etc.). */
+body.playing.canvasHudOn:not(.bannerOn) #toast{top:var(--canvas-hud-top)}
+body.playing.canvasHudOn.bossBarOn:not(.bannerOn) #toast{top:max(var(--canvas-hud-top),calc(max(8px,env(safe-area-inset-top)) + 136px))}
+body.playing.canvasHudOn.poseidonFight:not(.bannerOn) #toast{top:max(var(--canvas-hud-top),calc(max(8px,env(safe-area-inset-top)) + 132px))}
+@media(orientation:landscape) and (max-height:380px){body.playing.canvasHudOn.bossBarOn:not(.bannerOn) #toast{top:max(var(--canvas-hud-top),112px)}}
+@media(max-width:560px){body.playing.canvasHudOn.bossBarOn:not(.bannerOn) #toast{top:max(var(--canvas-hud-top),172px)}}
 #bossDown{padding-top:16vh}
 /* Mientras corre la tarjeta de entrada, la barra espera (la franja de cine la cortaría a la mitad); al terminar entra con su animación. */
 body:has(#bossCard:not([hidden])) #bossBar{animation:none;visibility:hidden}

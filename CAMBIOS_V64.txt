@@ -173,3 +173,35 @@ Detalles conocidos:
      aviso va justo debajo de ella, donde ahora está el letrero del combo. Con el letrero del combo ya pasaba antes de
      los desafíos.
    - El APK 64.2.0 no trae los desafíos de Cross; los trae un APK 64.3.0 (android/LEEME_ANDROID.txt).
+
+V64.4.0 · PULIDO INTEGRAL DE HUD, CROSS, LA CALZADA, METRO Y PUBLICACIÓN WEB
+
+Motivo: resuelve todos los solapamientos de avisos documentados en la V64.3.0, corrige fallos visuales en Cross y La
+Calzada, mejora la respuesta visual al saltar y al esquivar trenes, y prepara el juego para jugarse directo en la web.
+
+1. AVISO DE ARRIBA (#toast) DINÁMICO (js/app/render.js, js/app/motocross_render.js, js/app/chase_render.js, js/app/ui.js, css/v64_epico.css)
+   - Todos los HUD superiores dibujados en el lienzo (Metro L3, Huentitán, Guadalajara, Submarino, Espacial, Cascadas,
+     Escuela, Cross y La Calzada) publican su borde inferior en --canvas-hud-top (clase canvasHudOn en body, solo si
+     cambia).
+   - #toast baja automáticamente 8 px debajo del recuadro más bajo visible (respetando barra de jefe, Poseidón y #banner).
+   - Al abrir un panel, entrar al final de La Calzada o salir de Cross/La Calzada se limpia canvasHudOn.
+2. CROSS EN TELÉFONO Y JUGABILIDAD VISUAL (js/app/motocross_render.js, js/core/motocross.js, js/app/main.js)
+   - Escala real del lienzo: draw() ahora usa clientWidth/clientHeight y dprX/dprY reales del búfer en lugar de
+     window.devicePixelRatio (corrige el estirado del lienzo y de la caja del desafío en teléfonos de alta densidad).
+   - Arco predictivo de aterrizaje: anticipa la pendiente donde caerá Sofía y muestra la zona perfecta (verde), limpia
+     (ámbar) y riesgo de caída (puntero rojo pulsante) según la dificultad actual.
+   - Onda verde sobre la tierra al clavar un aterrizaje perfecto, líneas cinemáticas de velocidad con Nitro / alta
+     velocidad y marcas de checkpoints sobre la barra de progreso de la pista.
+   - Con #banner visible, la caja del desafío y el combo esperan; con #toast visible, bajan debajo de él; los avisos
+     flotantes se apilan hacia abajo (máximo 3) sin tapar la caja ni cortarse arriba.
+   - Se eliminó el #toast duplicado al completar un desafío; el aviso en pantalla incluye «PTS», dispara chispas verdes
+     y la caja completada muestra un halo verde sutil.
+3. LA CALZADA Y METRO L3 (js/app/chase_render.js, js/app/render.js)
+   - La Calzada: corrige el centrado del nombre/aviso del jefe dentro de su barra (antes usaba L.W/2 y quedaba corrido
+     a la derecha en horizontal) y sincroniza --canvas-hud-top para que los avisos no tapen la barra del jefe.
+   - Metro L3: cuando dos vías cercanas avisan por el mismo borde a la vez, sus píldoras se separan 34 px para nunca
+     encimarse, y añaden un pulso sutil de peligro en el borde durante el último segundo / paso del tren.
+4. SERVICE WORKER, PUBLICACIÓN WEB Y VERSIONES (sw.js, Se_Me_Fue_El_Camion.html, js/core/config.js, package.json, .nojekyll)
+   - Se agregaron a la lista estática CODE de sw.js las 4 entradas faltantes respecto al HTML (51/51 sincronizadas).
+   - Se añade .nojekyll para despliegue estático directo en GitHub Pages.
+   - Versión 64.4.0 (build v64-4-0-pulido-web) y ?v=64.4.0 en los archivos modificados.
